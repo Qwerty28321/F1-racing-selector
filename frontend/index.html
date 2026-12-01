@@ -456,20 +456,54 @@ function initTracks(){
   });
 }
 
-function finishSelection(){
+
+async function finishSelection(){
   const name = document.getElementById("name").value.trim() || "Без имени";
   const nick = document.getElementById("nick").value.trim() || "Без ника";
   const chosenTracks = selected.map(index => tracks[index][1]);
 
-  document.getElementById("result").innerHTML = `
-    Имя: <b>${escapeHtml(name)}</b><br>
-    Никнейм: <b>${escapeHtml(nick)}</b><br>
-    Пилот: <b>${escapeHtml(pilot || "Не выбран")}</b><br>
-    Трассы: <b>${chosenTracks.map(escapeHtml).join(", ")}</b>
-  `;
+  const finishBtn = document.getElementById("finishBtn");
+  finishBtn.disabled = true;
+  finishBtn.textContent = "Отправляем заявку...";
 
-  go(5);
+  try {
+    const response = await fetch("/api/submit", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        name: name,
+        nickname: nick,
+        pilot: pilot,
+        tracks: chosenTracks
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.detail || "Ошибка отправки");
+    }
+
+    document.getElementById("result").innerHTML = `
+      Имя: <b>${escapeHtml(name)}</b><br>
+      Никнейм: <b>${escapeHtml(nick)}</b><br>
+      Пилот: <b>${escapeHtml(pilot)}</b><br>
+      Трассы: <b>${chosenTracks.map(escapeHtml).join(", ")} </b><br><br>
+      <span style="color:#35d07f">✓ Заявка отправлена в Telegram!</span>
+    `;
+
+    go(5);
+
+  } catch (error) {
+    alert("Не удалось отправить заявку: " + error.message);
+  } finally {
+    finishBtn.disabled = false;
+    finishBtn.textContent = "Завершить";
+  }
 }
+
 
 function escapeHtml(value){
   return String(value).replace(/[&<>"']/g, ch => ({
