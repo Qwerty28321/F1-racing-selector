@@ -1,3 +1,4 @@
+
 import os
 import html
 import httpx
@@ -15,17 +16,20 @@ app = FastAPI(title="F1 Racing Selector")
 ROOT = Path(__file__).resolve().parent.parent
 FRONTEND = ROOT / "frontend"
 
+
 class Submission(BaseModel):
     name: str
     nickname: str
     pilot: str
     tracks: List[str]
 
+
 @app.get("/health")
 async def health():
     return {"status": "ok"}
 
-"/api/submit"
+
+@app.post("/api/submit")
 async def submit(data: Submission):
     if len(data.tracks) != 3 or len(set(data.tracks)) != 3:
         raise HTTPException(
@@ -84,12 +88,14 @@ async def submit(data: Submission):
 
     return {"ok": True}
 
+
 @app.get("/")
 async def home():
     return FileResponse(FRONTEND / "index.html")
 
+
 app.mount(
-    "/",
-    StaticFiles(directory=FRONTEND),
-    name="frontend"
+    "/images",
+    StaticFiles(directory=FRONTEND / "images"),
+    name="images"
 )
