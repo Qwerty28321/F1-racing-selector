@@ -1,649 +1,96 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>F1 Racing Selector</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F1 Racing Club</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;color:#fff}
-body{
-  min-height:100vh;
-  background:
-    radial-gradient(circle at 50% 0%,rgba(225,6,0,.28),transparent 42%),
-    linear-gradient(180deg,#090b12 0%,#030409 100%);
-}
-body:before{
-  content:"";position:fixed;inset:0;pointer-events:none;
-  background:linear-gradient(120deg,rgba(255,255,255,.025),transparent 35%,rgba(255,0,0,.025));
-}
-.wrap{width:min(980px,100%);margin:auto;padding:20px 16px 50px}
-.logo{
-  text-align:center;font-size:52px;font-weight:1000;font-style:italic;
-  letter-spacing:-5px;margin:5px 0 24px;text-shadow:0 8px 30px #000
-}
-.logo span{color:#e10600}
-.screen{display:none}
-.screen.active{display:block}
-.panel{
-  background:rgba(10,12,18,.94);border:1px solid #303541;border-radius:22px;
-  padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.5);overflow:hidden
-}
-h1{font-size:30px;margin:0 0 8px}
-.sub{color:#aeb3bf;margin:0 0 20px;line-height:1.5}
-.field{margin:13px 0}
-.field label{display:block;color:#aeb3bf;font-size:12px;font-weight:800;margin-bottom:7px}
-.field input{
-  width:100%;padding:15px;border-radius:12px;border:1px solid #363b47;
-  background:#080a0f;color:#fff;font-size:16px;outline:none
-}
-.field input:focus{border-color:#e10600}
-.btn{
-  width:100%;border:0;border-radius:13px;padding:15px;margin-top:16px;
-  background:linear-gradient(90deg,#e10600,#ff2b16);color:#fff;font-size:16px;
-  font-weight:900;cursor:pointer;transition:.15s;box-shadow:0 8px 25px rgba(225,6,0,.18)
-}
-.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
-.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
-.back{
-  background:#171a22;box-shadow:none;border:1px solid #343946
-}
-
-/* Drivers */
-.drivergrid,.grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px
-}
-.driver{
-  border:1px solid #30333b;border-radius:16px;background:#11141b;overflow:hidden;
-  cursor:pointer;transition:.15s
-}
-.driver:hover{transform:translateY(-2px);border-color:#666d7c}
-.driver img{
-  width:100%;height:170px;object-fit:cover;display:block;
-  background:linear-gradient(135deg,#171b25,#07080c)
-}
-.dinfo{padding:10px}
-.driver b{display:block}
-.driver small{color:#9fa2ab}
-.driver.selected{border:2px solid #e10600;box-shadow:0 0 0 2px rgba(225,6,0,.15)}
-
-/* Garage */
-.garage{text-align:left}
-.garage-head{
-  display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
-  border-bottom:1px solid #292d36;padding-bottom:15px;margin-bottom:15px
-}
-.team-name{
-  font-size:36px;font-weight:1000;letter-spacing:-1px
-}
-.pilot-name{color:#bfc3cc;font-size:17px}
-.car-box{
-  position:relative;min-height:390px;border-radius:18px;overflow:hidden;
-  display:flex;align-items:center;justify-content:center;
-  background:
-    radial-gradient(circle at 50% 55%,rgba(255,255,255,.09),transparent 35%),
-    linear-gradient(135deg,#11151f,#07080c 65%);
-  border:1px solid #343946
-}
-.car-box:after{
-  content:"";position:absolute;left:8%;right:8%;bottom:16%;
-  height:2px;background:linear-gradient(90deg,transparent,#e10600,transparent);
-  box-shadow:0 0 25px rgba(225,6,0,.5)
-}
-.car-box img{
-  position:relative;z-index:1;max-width:92%;max-height:350px;
-  object-fit:contain;display:block;filter:drop-shadow(0 18px 25px rgba(0,0,0,.7))
-}
-.car-fallback{
-  position:relative;z-index:1;text-align:center;color:#fff;padding:40px
-}
-.car-fallback .emoji{font-size:100px;line-height:1}
-.car-fallback b{display:block;font-size:24px;margin-top:15px}
-.car-fallback span{display:block;color:#9fa5b1;margin-top:6px}
-.model{
-  position:absolute;right:15px;top:15px;z-index:2;
-  padding:8px 11px;border:1px solid #3b404c;border-radius:999px;
-  background:rgba(0,0,0,.5);font-weight:900;font-size:12px
-}
-
-/* Tracks */
-.track{
-  position:relative;overflow:hidden;min-height:175px;border:1px solid #30333b;
-  border-radius:16px;background:#11141b;cursor:pointer;padding:0;text-align:left;color:#fff
-}
-.track img{
-  width:100%;height:130px;object-fit:contain;display:block;background:#f5f5f5
-}
-.track .shade{
-  position:absolute;left:0;right:0;top:76px;height:55px;
-  background:linear-gradient(transparent,#090a0dcc)
-}
-.track .name{
-  position:absolute;left:12px;bottom:11px;font-weight:900;font-size:14px;
-  text-shadow:0 2px 6px #000
-}
-.track .check{
-  position:absolute;right:10px;top:10px;width:28px;height:28px;border-radius:50%;
-  background:#e10600;display:none;align-items:center;justify-content:center;font-weight:900
-}
-.track.selected{border:2px solid #e10600;box-shadow:0 0 0 2px rgba(225,6,0,.12)}
-.track.selected .check{display:flex}
-.count{margin-top:12px;color:#aaa;font-size:14px}
-.count b{color:#fff}
-.note{font-size:12px;color:#777;margin-top:12px;text-align:center}
-
-/* Final */
-.final{text-align:center;padding:45px 20px}
-.final .big{font-size:58px}
-.final h2{font-size:29px;margin:10px 0}
-.final p{color:#aeb1b9;line-height:1.8}
-
-@media (min-width:650px){
-  .grid,.drivergrid{grid-template-columns:repeat(3,1fr)}
-}
-@media (max-width:649px){
-  .car-box{min-height:300px}
-  .car-box img{max-height:270px}
-  .team-name{font-size:29px}
-}
-
-/* ===== REAL GARAGE ===== */
-.garage-showcase{
-  display:grid;
-  grid-template-columns:minmax(0,1.35fr) minmax(260px,.65fr);
-  gap:16px;
-  margin-top:4px;
-}
-.garage-car-panel,.garage-driver-panel{
-  position:relative;
-  min-height:390px;
-  border:1px solid #343946;
-  border-radius:18px;
-  overflow:hidden;
-  background:
-    radial-gradient(circle at 50% 45%,rgba(225,6,0,.13),transparent 40%),
-    linear-gradient(135deg,#151923,#07080c 72%);
-}
-.garage-car-panel{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-.garage-car-panel:after{
-  content:"";
-  position:absolute;
-  left:8%;right:8%;bottom:16%;
-  height:2px;
-  background:linear-gradient(90deg,transparent,#e10600,transparent);
-  box-shadow:0 0 25px rgba(225,6,0,.5);
-}
-.garage-car-panel img{
-  position:relative;
-  z-index:1;
-  width:94%;
-  max-height:350px;
-  object-fit:contain;
-  filter:drop-shadow(0 20px 28px rgba(0,0,0,.75));
-}
-.garage-driver-panel{
-  display:flex;
-  flex-direction:column;
-  justify-content:flex-end;
-  padding:0;
-}
-.garage-driver-panel img{
-  width:100%;
-  height:285px;
-  object-fit:cover;
-  object-position:center top;
-  display:block;
-  background:linear-gradient(135deg,#202532,#08090d);
-}
-.garage-driver-info{
-  padding:16px;
-  background:linear-gradient(180deg,rgba(8,9,13,.1),rgba(8,9,13,.98) 20%);
-}
-.garage-driver-info .number{
-  color:#e10600;
-  font-size:12px;
-  font-weight:900;
-  letter-spacing:1px;
-}
-.garage-driver-info .name{
-  font-size:25px;
-  font-weight:1000;
-  margin-top:3px;
-}
-.garage-driver-info .team{
-  color:#aeb3bf;
-  margin-top:4px;
-}
-.garage-placeholder{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  height:100%;
-  min-height:285px;
-  color:#8f95a1;
-  text-align:center;
-  padding:20px;
-}
-.garage-placeholder b{
-  display:block;
-  color:#fff;
-  font-size:20px;
-  margin-bottom:7px;
-}
-@media (max-width:760px){
-  .garage-showcase{grid-template-columns:1fr}
-  .garage-car-panel{min-height:300px}
-  .garage-driver-panel{min-height:360px}
-}
-
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;color:#fff}body{background:radial-gradient(circle at 50% 0%,#4b0808 0,#170b0d 25%,#07090e 58%);min-height:100vh}button,input{font:inherit}.hidden{display:none!important}.shell{max-width:1180px;margin:auto;padding:20px 16px 60px}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.brand{font-size:38px;font-weight:1000;font-style:italic;letter-spacing:-4px}.brand span{color:#e10600}.status{font-size:12px;color:#aab1bd}.hero{position:relative;overflow:hidden;min-height:310px;padding:38px;border:1px solid #40252a;border-radius:24px;background:radial-gradient(circle at 80% 60%,#a9161c70,transparent 42%),linear-gradient(120deg,#171b25,#090b10);box-shadow:0 25px 80px #0008;margin-bottom:18px}.hero:after{content:'🏎️';position:absolute;right:4%;bottom:-10px;font-size:clamp(110px,20vw,220px);opacity:.85;filter:drop-shadow(0 18px 22px #000)}.eyebrow{font-size:11px;letter-spacing:2px;color:#e10600;font-weight:900}.hero h1{font-size:clamp(32px,6vw,58px);line-height:.95;max-width:650px;margin:12px 0}.hero p{max-width:600px;color:#aeb5c0;line-height:1.6}.btn{border:0;border-radius:11px;padding:13px 18px;background:linear-gradient(90deg,#c90000,#f22b19);color:#fff;font-weight:900;cursor:pointer}.btn.secondary{background:#171c26;border:1px solid #343b49}.btn:disabled{opacity:.4;cursor:not-allowed}.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.menu-card{min-height:155px;text-align:left;color:#fff;border:1px solid #303746;border-radius:17px;padding:20px;background:linear-gradient(145deg,#171c27,#0b0e14);cursor:pointer;transition:.2s}.menu-card:hover{transform:translateY(-4px);border-color:#e10600;box-shadow:0 14px 35px #e1060022}.menu-card .ico{font-size:31px}.menu-card b{display:block;font-size:17px;margin:13px 0 7px}.menu-card small{color:#929bab;line-height:1.5}.view{display:none;animation:fade .25s}.view.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.panel{background:#10131b;border:1px solid #2a303c;border-radius:20px;padding:24px}.view-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 20px}.view-head h2{margin:5px 0;font-size:30px}.muted{color:#9ba3b2}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.team-card{background:#141923;border:1px solid #303746;border-radius:15px;padding:17px;cursor:pointer;transition:.2s;position:relative;overflow:hidden}.team-card:hover{transform:translateY(-4px);border-color:var(--team);box-shadow:0 15px 40px color-mix(in srgb,var(--team) 20%,transparent)}.team-card:after{content:'';position:absolute;right:-40px;bottom:-50px;width:130px;height:130px;border-radius:50%;background:var(--team);opacity:.08}.team-name{font-size:12px;color:var(--team);font-weight:900;letter-spacing:1px}.team-card h3{margin:8px 0}.team-drivers{color:#aab1bd;font-size:13px;line-height:1.5}.car-art{font-size:68px;margin:8px 0}.driver-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.driver{border:1px solid #303746;border-radius:15px;padding:0;background:#141923;color:#fff;cursor:pointer;transition:.18s;overflow:hidden;text-align:left}.driver:hover{transform:translateY(-3px);border-color:#596274}.driver.selected{border-color:var(--team);box-shadow:0 0 25px color-mix(in srgb,var(--team) 25%,transparent)}.avatar{height:150px;display:flex;align-items:center;justify-content:center;position:relative;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--team) 55%,#111) 0%,#11151d 62%)}.avatar .helmet{width:72px;height:82px;border-radius:48% 48% 43% 43%;background:linear-gradient(145deg,#e9edf4,#7e8795);border:4px solid #fff;box-shadow:0 12px 30px #0008;position:relative}.avatar .helmet:before{content:'';position:absolute;left:9px;right:9px;top:24px;height:19px;background:#111;border-radius:5px}.avatar .helmet:after{content:'';position:absolute;left:17px;right:17px;top:27px;height:9px;background:var(--team);border-radius:4px}.avatar .initials{position:absolute;bottom:10px;left:12px;font-size:11px;font-weight:900;background:#0009;padding:5px 7px;border-radius:6px}.driver-info{padding:14px}.driver-info b{font-size:16px}.driver-info small{display:block;color:#9da6b5;margin-top:5px}.selected-box{margin-top:16px;padding:18px;border:1px solid #5b252b;border-radius:15px;background:linear-gradient(120deg,#22151a,#111722)}.selected-box strong{font-size:20px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.notice{font-size:12px;color:#929bab;line-height:1.6;margin-top:16px}.success{color:#6ee7a1;font-weight:800}.error{color:#ff7777;font-weight:800}.race-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.race{background:#141923;border:1px solid #303746;border-radius:15px;padding:17px;position:relative;cursor:pointer;transition:.18s}.race:hover{transform:translateY(-2px);border-color:#596274}.race.selected{border-color:#e10600;background:linear-gradient(145deg,#281319,#141923);box-shadow:0 0 25px #e1060020}.race .round{font-size:10px;letter-spacing:1.5px;color:#929bab;font-weight:900}.race h3{margin:8px 0 4px}.race p{margin:0;color:#aab1bd;font-size:13px}.race .check{position:absolute;right:13px;top:13px;width:24px;height:24px;border:1px solid #4a5260;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px}.race.selected .check{background:#e10600;border-color:#e10600}.count{font-size:12px;color:#aeb5c0;margin-top:10px}.calendar-note{margin-bottom:15px;padding:15px 17px;border-radius:14px;background:#141923;border:1px solid #303746}.calendar-note b{color:#fff}.selection-summary{margin-top:18px;padding:18px;border:1px solid #303746;border-radius:15px;background:#0d1016}.selection-summary .row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #242a34}.selection-summary .row:last-child{border-bottom:0}.modal-backdrop{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;padding:20px;z-index:50}.modal{width:min(720px,100%);background:linear-gradient(145deg,#171c27,#090c12);border:1px solid #3c4656;border-radius:22px;box-shadow:0 30px 100px #000;overflow:hidden;animation:modalIn .2s ease}@keyframes modalIn{from{opacity:0;transform:scale(.97) translateY(10px)}to{opacity:1;transform:none}}.modal-head{padding:20px 22px;border-bottom:1px solid #2b323e;display:flex;justify-content:space-between;align-items:center}.modal-head h3{margin:0}.close{border:0;background:#222832;color:#fff;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:20px}.modal-body{padding:24px}.garage-detail{display:grid;grid-template-columns:1fr 1fr;gap:18px}.car-display{min-height:230px;border-radius:18px;background:radial-gradient(circle at 50% 45%,var(--team) 0%,#11151d 50%);display:flex;align-items:center;justify-content:center;font-size:120px;filter:drop-shadow(0 20px 25px #000)}.driver-display{display:flex;gap:15px;align-items:center;padding:18px;background:#11151d;border:1px solid #2d3440;border-radius:18px}.driver-display .avatar{width:110px;height:130px;flex:none;border-radius:14px}.driver-display .avatar .helmet{transform:scale(.75)}.nickname-screen{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 30%,#3b070a 0,#090b10 55%);display:flex;align-items:center;justify-content:center;padding:20px}.nickname-box{width:min(520px,100%);text-align:center;padding:36px 30px;border:1px solid #4a252b;border-radius:24px;background:#10131b;box-shadow:0 30px 100px #000}.f1mark{font-size:72px;font-weight:1000;font-style:italic;letter-spacing:-8px;margin-bottom:8px}.f1mark span{color:#e10600}.nickname-box h1{margin:5px 0 10px}.nickname-box p{color:#9da6b5;line-height:1.5}.nickname-box input{width:100%;padding:15px 16px;border-radius:11px;border:1px solid #3a424f;background:#090c12;color:#fff;outline:0;margin:15px 0}.nickname-box input:focus{border-color:#e10600}.loading-screen{position:fixed;inset:0;z-index:200;background:#07090e;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity .45s}.loading-screen.hide{opacity:0;pointer-events:none}.loader-logo{font-size:92px;font-weight:1000;font-style:italic;letter-spacing:-10px;animation:f1spin 1.5s ease-in-out infinite alternate}.loader-logo span{color:#e10600}.loader-line{width:220px;height:4px;background:#242a33;border-radius:999px;overflow:hidden;margin-top:18px}.loader-line:after{content:'';display:block;width:45%;height:100%;background:#e10600;animation:loadline 1.2s ease-in-out infinite}.loader-text{margin-top:13px;color:#777f8d;font-size:11px;letter-spacing:2px}@keyframes f1spin{0%{transform:perspective(500px) rotateY(-22deg) scale(.96);opacity:.72}100%{transform:perspective(500px) rotateY(22deg) scale(1.05);opacity:1}}@keyframes loadline{0%{transform:translateX(-110%)}100%{transform:translateX(250%)}}.footer{text-align:center;color:#646b78;font-size:11px;margin-top:28px}
+@media(max-width:850px){.menu-grid,.cards,.race-grid{grid-template-columns:repeat(2,1fr)}.driver-grid{grid-template-columns:repeat(2,1fr)}.garage-detail{grid-template-columns:1fr}.hero{padding:28px}}
+@media(max-width:520px){.menu-grid,.cards,.race-grid,.driver-grid{grid-template-columns:1fr 1fr}.menu-card{min-height:140px;padding:15px}.topbar{align-items:flex-start;flex-direction:column}.view-head{align-items:flex-start;flex-direction:column}.hero h1{font-size:38px}.avatar{height:125px}.garage-detail{grid-template-columns:1fr}.nickname-box{padding:28px 20px}}
 </style>
 </head>
-
 <body>
-<div class="wrap">
+<div id="loadingScreen" class="loading-screen"><div class="loader-logo">F<span>1</span></div><div class="loader-line"></div><div class="loader-text">LOADING RACE WEEKEND</div></div>
 
-<div class="logo">F<span>1</span></div>
+<div id="nicknameScreen" class="nickname-screen hidden">
+  <div class="nickname-box">
+    <div class="f1mark">F<span>1</span></div>
+    <h1>Собери свой гоночный Уик-Энд</h1>
+    <p>Введи свой никнейм. Он будет отображаться в твоём гоночном меню и сохраняться в этом браузере.</p>
+    <input id="nicknameInput" maxlength="24" placeholder="Твой никнейм" autocomplete="off">
+    <button class="btn" style="width:100%" onclick="saveNickname()">НА СТАРТ →</button>
+  </div>
+</div>
 
-<!-- ЭКРАН 1 -->
-<section id="s1" class="screen active">
-  <div class="panel">
-    <h1>Добро пожаловать</h1>
-    <p class="sub">Заполни данные для начала</p>
+<div id="garageModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeGarageModal()">
+  <div class="modal"><div class="modal-head"><h3 id="modalTeamName">Команда</h3><button class="close" onclick="closeGarageModal()">×</button></div><div class="modal-body" id="modalBody"></div></div>
+</div>
 
-    <div class="field">
-      <label>ИМЯ</label>
-      <input id="name" placeholder="Введите имя">
-    </div>
+<div class="shell">
+<header class="topbar"><div class="brand">F<span>1</span> RACING CLUB</div><div class="status">ПИЛОТ: <b id="nickDisplay">—</b> • 2026 🏁</div></header>
 
-    <div class="field">
-      <label>НИКНЕЙМ</label>
-      <input id="nick" placeholder="Введите никнейм">
-    </div>
-
-    <button class="btn" type="button" onclick="go(2)">F1 →</button>
+<section id="homeView" class="view active">
+  <div class="hero"><div class="eyebrow">FORMULA 1 RACING CLUB</div><h1>Собери свой гоночный Уик-Энд</h1><p>Выбери пилота, посмотри его болид и вручную отметь любые Гран-при, на которые хочешь записаться.</p><button class="btn" onclick="showView('selector')">СОБРАТЬ УИК-ЭНД →</button></div>
+  <div class="menu-grid">
+    <button class="menu-card" onclick="showView('calendar')"><div class="ico">🗓️</div><b>Календарь F1</b><small>Выбирай любые Гран-при и смотри свои записи</small></button>
+    <button class="menu-card" onclick="showView('garage')"><div class="ico">🏎️</div><b>Гараж</b><small>Команды, болиды и гонщики 2026</small></button>
+    <button class="menu-card" onclick="showView('selector')"><div class="ico">🏁</div><b>Выбор гонки</b><small>Пилот + болид + любое количество ГП</small></button>
   </div>
 </section>
 
-<!-- ЭКРАН 2 -->
-<section id="s2" class="screen">
-  <div class="panel">
-    <h1>ВЫБЕРИ ПИЛОТА</h1>
-    <p class="sub">Выбери одного настоящего пилота F1</p>
+<section id="calendarView" class="view"><div class="view-head"><div><div class="eyebrow">2026 FIA FORMULA ONE WORLD CHAMPIONSHIP</div><h2>Календарь F1</h2><div class="muted">Никакой автоматической трассы — выбирай сам.</div></div><button class="btn secondary" onclick="showView('home')">← Меню</button></div><div class="calendar-note" id="calendarSummary"></div><div id="calendarGrid" class="race-grid"></div></section>
 
-    <div class="drivergrid" id="drivers"></div>
+<section id="garageView" class="view"><div class="view-head"><div><div class="eyebrow">THE PADDOCK</div><h2>Гараж</h2><div class="muted">Нажми на команду, чтобы открыть её болид и гонщиков.</div></div><button class="btn secondary" onclick="showView('home')">← Меню</button></div><div id="garageGrid" class="cards"></div></section>
 
-    <button class="btn" id="driverBtn" type="button" disabled onclick="showGarage()">
-      К гаражу →
-    </button>
-  </div>
+<section id="selectorView" class="view"><div class="view-head"><div><div class="eyebrow">DRIVER & GRAND PRIX SELECT</div><h2>Выбор гонки</h2><div class="muted">Выбирай пилота и любое количество Гран-при вручную.</div></div><button class="btn secondary" onclick="showView('home')">← Меню</button></div>
+  <div class="panel"><h3 style="margin-top:0">1. Выбери пилота</h3><div id="driverGrid" class="driver-grid"></div><div id="selectedDriverBox" class="selected-box hidden"></div>
+  <h3 style="margin:28px 0 10px">2. Выбери Гран-при</h3><div class="count" id="raceCount">Выбрано: 0</div><div id="selectorRaceGrid" class="race-grid" style="margin-top:12px"></div>
+  <div class="actions"><button id="saveBtn" class="btn" disabled onclick="saveWeekend()">СОХРАНИТЬ ГОНОЧНЫЙ УИК-ЭНД →</button><button class="btn secondary" onclick="showView('calendar')">ОТКРЫТЬ КАЛЕНДАРЬ</button></div><div id="selectorMessage" class="notice"></div></div>
 </section>
 
-<!-- ЭКРАН 3 — ГАРАЖ -->
-<section id="s3" class="screen">
-  <div class="panel garage">
-    <div class="garage-head">
-      <div>
-        <div class="team-name" id="garageTeam">КОМАНДА</div>
-        <div class="pilot-name" id="garagePilot">Пилот</div>
-      </div>
-    </div>
-
-    <div class="garage-showcase">
-      <div class="garage-car-panel">
-        <div class="model" id="garageModel">F1</div>
-        <img id="garageCar" src="" alt="Болид команды">
-        <div class="garage-placeholder" id="garageCarFallback" style="display:none">
-          <div>
-            <b id="fallbackTeam">F1 Team</b>
-            Фото болида не найдено в images/cars/
-          </div>
-        </div>
-      </div>
-
-      <div class="garage-driver-panel">
-        <img id="garageDriver" src="" alt="Гонщик">
-        <div class="garage-placeholder" id="garageDriverFallback" style="display:none">
-          <div>
-            <b>Фото гонщика не найдено</b>
-            Добавь изображение в images/drivers/
-          </div>
-        </div>
-        <div class="garage-driver-info">
-          <div class="number" id="garageNumber">DRIVER</div>
-          <div class="name" id="garageDriverName">Пилот</div>
-          <div class="team" id="garageDriverTeam">Команда</div>
-        </div>
-      </div>
-    </div>
-
-    <button class="btn" type="button" onclick="go(4)">
-      К трассам →
-    </button>
-    <button class="btn back" type="button" onclick="go(2)">
-      ← Назад к пилотам
-    </button>
-  </div>
-</section>
-
-<!-- ЭКРАН 4 — ТРАССЫ -->
-<section id="s4" class="screen">
-  <div class="panel">
-    <h1>ВЫБЕРИ 3 ТРАССЫ</h1>
-    <p class="sub">Выбери три любимые трассы</p>
-
-    <div class="grid" id="tracks"></div>
-
-    <div class="count">
-      Выбрано: <b id="count">0</b> / 3
-    </div>
-
-    <button class="btn" id="finishBtn" type="button" disabled onclick="finishSelection()">
-      Завершить
-    </button>
-
-    <div class="note">Изображения трасс загружаются из интернета.</div>
-  </div>
-</section>
-
-<!-- ЭКРАН 5 — ФИНАЛ -->
-<section id="s5" class="screen">
-  <div class="panel final">
-    <div class="big">🏁</div>
-    <h2>Спасибо за выбор!</h2>
-    <p id="result"></p>
-    <button class="btn" type="button" onclick="location.reload()">
-      Новый выбор
-    </button>
-  </div>
-</section>
-
+<div class="footer">F1 Racing Club • твой гоночный уик-энд</div>
 </div>
 
 <script>
-"use strict";
-
-/* ПИЛОТЫ */
-const drivers = [
-  ["George Russell","Mercedes"],
-  ["Kimi Antonelli","Mercedes"],
-  ["Charles Leclerc","Ferrari"],
-  ["Lewis Hamilton","Ferrari"],
-  ["Max Verstappen","Red Bull Racing"],
-  ["Isack Hadjar","Red Bull Racing"],
-  ["Lando Norris","McLaren"],
-  ["Oscar Piastri","McLaren"],
-  ["Liam Lawson","Racing Bulls"],
-  ["Arvid Lindblad","Racing Bulls"],
-  ["Pierre Gasly","Alpine"],
-  ["Franco Colapinto","Alpine"],
-  ["Oliver Bearman","Haas"],
-  ["Esteban Ocon","Haas"],
-  ["Nico Hulkenberg","Audi"],
-  ["Gabriel Bortoleto","Audi"],
-  ["Carlos Sainz","Williams"],
-  ["Alexander Albon","Williams"],
-  ["Fernando Alonso","Aston Martin"],
-  ["Lance Stroll","Aston Martin"],
-  ["Sergio Perez","Cadillac"],
-  ["Valtteri Bottas","Cadillac"]
+const drivers=[
+ {name:'George Russell',team:'Mercedes',car:'Mercedes-AMG F1 W17',color:'#00a19c'}, {name:'Kimi Antonelli',team:'Mercedes',car:'Mercedes-AMG F1 W17',color:'#00a19c'},
+ {name:'Charles Leclerc',team:'Ferrari',car:'Ferrari SF-26',color:'#e80020'}, {name:'Lewis Hamilton',team:'Ferrari',car:'Ferrari SF-26',color:'#e80020'},
+ {name:'Max Verstappen',team:'Red Bull Racing',car:'Red Bull RB22',color:'#1e41ff'}, {name:'Liam Lawson',team:'Red Bull Racing',car:'Red Bull RB22',color:'#1e41ff'},
+ {name:'Lando Norris',team:'McLaren',car:'McLaren MCL40',color:'#ff8700'}, {name:'Oscar Piastri',team:'McLaren',car:'McLaren MCL40',color:'#ff8700'},
+ {name:'Fernando Alonso',team:'Aston Martin',car:'Aston Martin AMR26',color:'#006f62'}, {name:'Lance Stroll',team:'Aston Martin',car:'Aston Martin AMR26',color:'#006f62'},
+ {name:'Pierre Gasly',team:'Alpine',car:'Alpine A526',color:'#0090ff'}, {name:'Franco Colapinto',team:'Alpine',car:'Alpine A526',color:'#0090ff'},
+ {name:'Esteban Ocon',team:'Haas',car:'Haas VF-26',color:'#b6babd'}, {name:'Oliver Bearman',team:'Haas',car:'Haas VF-26',color:'#b6babd'},
+ {name:'Nico Hulkenberg',team:'Audi',car:'Audi R26',color:'#d9d9d9'}, {name:'Gabriel Bortoleto',team:'Audi',car:'Audi R26',color:'#d9d9d9'},
+ {name:'Alexander Albon',team:'Williams',car:'Williams FW48',color:'#005aff'}, {name:'Carlos Sainz',team:'Williams',car:'Williams FW48',color:'#005aff'},
+ {name:'Sergio Perez',team:'Cadillac',car:'Cadillac F1',color:'#f5f5f5'}, {name:'Valtteri Bottas',team:'Cadillac',car:'Cadillac F1',color:'#f5f5f5'},
+ {name:'Isack Hadjar',team:'Racing Bulls',car:'VCARB 03',color:'#6692ff'}, {name:'Arvid Lindblad',team:'Racing Bulls',car:'VCARB 03',color:'#6692ff'}
 ];
-
-
-const driverNumbers = {
-  "George Russell":"63",
-  "Kimi Antonelli":"12",
-  "Charles Leclerc":"16",
-  "Lewis Hamilton":"44",
-  "Max Verstappen":"3",
-  "Isack Hadjar":"6",
-  "Lando Norris":"1",
-  "Oscar Piastri":"81",
-  "Liam Lawson":"30",
-  "Arvid Lindblad":"41",
-  "Pierre Gasly":"10",
-  "Franco Colapinto":"43",
-  "Oliver Bearman":"87",
-  "Esteban Ocon":"31",
-  "Nico Hulkenberg":"27",
-  "Gabriel Bortoleto":"5",
-  "Carlos Sainz":"55",
-  "Alexander Albon":"23",
-  "Fernando Alonso":"14",
-  "Lance Stroll":"18",
-  "Sergio Perez":"11",
-  "Valtteri Bottas":"77"
-};
-
-function driverSlug(name){
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g,"-")
-    .replace(/^-|-$/g,"");
-}
-
-/* МАШИНЫ КОМАНД */
-const teamCars = {
-  "Mercedes":      {file:"mercedes.png", model:"W17"},
-  "Ferrari":       {file:"ferrari.png", model:"SF-26"},
-  "Red Bull Racing":{file:"redbull.png", model:"RB22"},
-  "McLaren":       {file:"mclaren.png", model:"MCL40"},
-  "Racing Bulls":  {file:"racing-bulls.png", model:"VCARB 03"},
-  "Alpine":        {file:"alpine.png", model:"A526"},
-  "Haas":          {file:"haas.png", model:"VF-26"},
-  "Audi":          {file:"audi.png", model:"R26"},
-  "Williams":      {file:"williams.png", model:"FW48"},
-  "Aston Martin":  {file:"aston-martin.png", model:"AMR26"},
-  "Cadillac":      {file:"cadillac.png", model:"MAC-26"}
-};
-
-/* ТРАССЫ */
-const imgs = {
-  Australia:'https://media.formula1.com/image/upload/t_16by9Centre/c_lfill%2Cw_3392/q_auto/v1740000000/fom-website/2026/Circuit%20maps/2026trackmelbournedetailed.webp',
-  China:'https://cloudfront-us-east-1.images.arcpublishing.com/infobae/QSKIXSOKJBH7TOJQBOV26B6MTU.jpg',
-  Japan:'https://cdn-image.as-web.jp/2026/03/27131810/2026tracksuzukadetailed.jpg',
-  Bahrain:'https://cms-images.acc.indazn.com/di/library/DAZN_News/d3/c0/sakhir-circuit-bahrain-gp-f1_111w5ugdzb3sj14yzns6g56u7a.png?h=422&quality=80&t=551456263&w=750',
-  Saudi:'https://img2.51gt3.com/rac/round/202507/series_watermarked_1753082657739.jpg',
-  Miami:'https://media.formula1.com/image/upload/c_lfill%2Cw_3392/q_auto/v1740000001/fom-website/2026/Miami/2026trackmiamidetailed%20%281%29.webp',
-  Imola:'https://images.squarespace-cdn.com/content/v1/65163ec68283547433e26040/fc711c59-acda-4e6f-9eff-b5dac225df24/Screenshot%2B2024-05-21%2Bat%2B7.46.15%2BPM.png',
-  Monaco:'https://dm.explorajourneys.com/is/image/ExploraProd/MCMMCM-05-V1-map-en?fit=constrain&fmt=webp&hei=1080&ts=1777470001978&wid=1920',
-  Barcelona:'https://media.formula1.com/image/upload/t_16by9Centre/c_lfill%2Cw_3392/q_auto/v1740000001/fom-website/2026/Barcelona-Catalunya/2026trackcatalunyadetailed.webp',
-  Canada:'https://media.formula1.com/image/upload/t_16by9Centre/c_lfill%2Cw_3392/q_auto/v1740000001/fom-website/2026/Canada/2026trackvilleneuvedetailed.webp',
-  Austria:'https://media.formula1.com/image/upload/t_16by9Centre/c_lfill%2Cw_3392/q_auto/v1740000001/fom-website/2026/Austria/2026trackspielbergdetailed.webp',
-  Silverstone:'https://media.formula1.com/image/upload/c_fit%2Ch_704/q_auto/v1740000001/common/f1/2026/track/2026tracksilverstonedetailed.webp',
-  Spa:'https://media.formula1.com/image/upload/t_16by9Centre/c_lfill%2Cw_3392/q_auto/v1740000001/fom-website/2026/Belgium/2026trackspafrancorchampsdetailed.webp',
-  Hungary:'https://blog.f1livepulse.com/_next/image?q=75&url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ff1-live-pulse-27147.firebasestorage.app%2Fo%2Fblog-images%252F1784620301328-2026trackhungaroringdetailed.png%3Falt%3Dmedia%26token%3Dedc5ca80-c45d-4c03-9f9f-e0511ce06e5e&w=3840',
-  Zandvoort:'https://media.formula1.com/image/upload/t_16by9Centre/c_lfill%2Cw_3392/q_auto/v1740000001/fom-website/2026/Netherlands/2026trackzandvoortdetailed.webp',
-  Monza:'https://blog.f1livepulse.com/_next/image?q=75&url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ff1-live-pulse-27147.firebasestorage.app%2Fo%2Fblog-images%252F1788199613846-IMG_0642.png%3Falt%3Dmedia%26token%3Db0c7b711-d8a9-49c2-a443-6034ecda0d02&w=3840',
-  Madrid:'https://media.formula1.com/image/upload/c_fit%2Ch_704/q_auto/v1740000001/common/f1/2026/track/2026trackmadringdetailed.webp',
-  Baku:'https://media.formula1.com/image/upload/t_16by9Centre/c_lfill%2Cw_3392/q_auto/v1740000001/fom-website/2026/Azerbaijan/2026trackbakudetailed.webp',
-  Singapore:'https://cdn-8.motorsport.com/images/amp/63vPzJEY/s6/formula-1-news-2022-updated-ma-2.jpg',
-  Austin:'https://media.formula1.com/image/upload/c_fit%2Ch_704/q_auto/v1740000000/common/f1/2026/track/2026trackaustindetailed.webp',
-  Mexico:'https://media.formula1.com/image/upload/c_fit%2Ch_704/q_auto/v1740000001/common/f1/2026/track/2026trackmexicocitydetailed.webp',
-  Brazil:'https://media.formula1.com/image/upload/c_fit%2Ch_704/q_auto/v1740000001/common/f1/2026/track/2026trackinterlagosdetailed.webp',
-  LasVegas:'https://media.formula1.com/image/upload/c_fit%2Ch_704/q_auto/v1740000000/common/f1/2026/track/2026tracklasvegasdetailed.webp',
-  Qatar:'https://media.formula1.com/image/upload/c_fit%2Ch_704/q_auto/v1740000000/common/f1/2026/track/2026tracklusaildetailed.webp',
-  AbuDhabi:'https://media.formula1.com/image/upload/c_fit%2Ch_704/q_auto/v1740000001/common/f1/2026/track/2026trackyasmarinacircuitdetailed.webp'
-};
-
-const tracks = [
-  ["Australia","Австралия — Albert Park"],
-  ["China","Китай — Shanghai"],
-  ["Japan","Япония — Suzuka"],
-  ["Bahrain","Бахрейн — Sakhir"],
-  ["Saudi","Саудовская Аравия — Jeddah"],
-  ["Miami","США — Miami"],
-  ["Imola","Италия — Imola"],
-  ["Monaco","Монако — Monaco"],
-  ["Barcelona","Испания — Barcelona-Catalunya"],
-  ["Canada","Канада — Montreal"],
-  ["Austria","Австрия — Red Bull Ring"],
-  ["Silverstone","Великобритания — Silverstone"],
-  ["Spa","Бельгия — Spa-Francorchamps"],
-  ["Hungary","Венгрия — Hungaroring"],
-  ["Zandvoort","Нидерланды — Zandvoort"],
-  ["Monza","Италия — Monza"],
-  ["Madrid","Испания — Madrid"],
-  ["Baku","Азербайджан — Baku"],
-  ["Singapore","Сингапур — Marina Bay"],
-  ["Austin","США — Austin / COTA"],
-  ["Mexico","Мексика — Mexico City"],
-  ["Brazil","Бразилия — Interlagos"],
-  ["LasVegas","США — Las Vegas"],
-  ["Qatar","Катар — Lusail"],
-  ["AbuDhabi","Абу-Даби — Yas Marina"]
-];
-
-let pilot = null;
-let selected = [];
-
-function go(number){
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  const target = document.getElementById("s" + number);
-  if(!target) return;
-  target.classList.add("active");
-  window.scrollTo(0,0);
-}
-
-function showGarage(){
-  if(!pilot) return;
-
-  const driver = drivers.find(d => d[0] === pilot);
-  if(!driver) return;
-
-  const team = driver[1];
-  const car = teamCars[team];
-
-  document.getElementById("garageTeam").textContent = team;
-  document.getElementById("garagePilot").textContent = pilot;
-  document.getElementById("garageModel").textContent = car ? car.model : "F1";
-
-  // REAL CAR IMAGE
-  const carImg = document.getElementById("garageCar");
-  const carFallback = document.getElementById("garageCarFallback");
-
-  carFallback.style.display = "none";
-  carImg.style.display = "block";
-  carImg.src = car ? "images/cars/" + car.file : "";
-
-  carImg.onerror = function(){
-    carImg.style.display = "none";
-    document.getElementById("fallbackTeam").textContent = team;
-    carFallback.style.display = "flex";
-  };
-
-  // REAL DRIVER IMAGE
-  const driverImg = document.getElementById("garageDriver");
-  const driverFallback = document.getElementById("garageDriverFallback");
-
-  driverFallback.style.display = "none";
-  driverImg.style.display = "block";
-  driverImg.src = "images/drivers/" + driverSlug(pilot) + ".png";
-
-  driverImg.onerror = function(){
-    driverImg.style.display = "none";
-    driverFallback.style.display = "flex";
-  };
-
-  document.getElementById("garageNumber").textContent =
-    "#" + (driverNumbers[pilot] || "F1");
-  document.getElementById("garageDriverName").textContent = pilot;
-  document.getElementById("garageDriverTeam").textContent = team;
-
-  go(3);
-}
-
-function initDrivers(){
-  const container = document.getElementById("drivers");
-
-  drivers.forEach(driver => {
-    const card = document.createElement("div");
-    card.className = "driver";
-
-    const slug = driver[0].toLowerCase().replace(/ /g,"-") + ".png";
-
-    card.innerHTML = `
-      <img src="images/drivers/${slug}" alt="${driver[0]}"
-           onerror="this.style.display='none'">
-      <div class="dinfo">
-        <b>${driver[0]}</b>
-        <small>${driver[1]}</small>
-      </div>
-    `;
-
-    card.addEventListener("click", () => {
-      document.querySelectorAll(".driver").forEach(item => item.classList.remove("selected"));
-      card.classList.add("selected");
-      pilot = driver[0];
-      document.getElementById("driverBtn").disabled = false;
-    });
-
-    container.appendChild(card);
-  });
-}
-
-function initTracks(){
-  const container = document.getElementById("tracks");
-
-  tracks.forEach((track,index) => {
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = "track";
-
-    card.innerHTML = `
-      <img src="${imgs[track[0]]}" alt="${track[1]}" loading="lazy">
-      <div class="shade"></div>
-      <div class="name">${track[1]}</div>
-      <div class="check">✓</div>
-    `;
-
-    card.addEventListener("click", () => {
-      const position = selected.indexOf(index);
-
-      if(position !== -1){
-        selected.splice(position,1);
-        card.classList.remove("selected");
-      }else if(selected.length < 3){
-        selected.push(index);
-        card.classList.add("selected");
-      }
-
-      document.getElementById("count").textContent = selected.length;
-      document.getElementById("finishBtn").disabled = selected.length !== 3;
-    });
-
-    container.appendChild(card);
-  });
-}
-
-function finishSelection(){
-  const name = document.getElementById("name").value.trim() || "Без имени";
-  const nick = document.getElementById("nick").value.trim() || "Без ника";
-  const chosenTracks = selected.map(index => tracks[index][1]);
-
-  document.getElementById("result").innerHTML = `
-    Имя: <b>${escapeHtml(name)}</b><br>
-    Никнейм: <b>${escapeHtml(nick)}</b><br>
-    Пилот: <b>${escapeHtml(pilot || "Не выбран")}</b><br>
-    Трассы: <b>${chosenTracks.map(escapeHtml).join(", ")}</b>
-  `;
-
-  go(5);
-}
-
-function escapeHtml(value){
-  return String(value).replace(/[&<>"']/g, ch => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
-  }[ch]));
-}
-
-initDrivers();
-initTracks();
+const races=[['01','Australia','Melbourne','2026-03-08'],['02','China','Shanghai','2026-03-15'],['03','Japan','Suzuka','2026-03-29'],['04','Bahrain','Sakhir','2026-04-12'],['05','Saudi Arabia','Jeddah','2026-04-19'],['06','Miami','Miami','2026-05-03'],['07','Canada','Montreal','2026-05-24'],['08','Monaco','Monaco','2026-06-07'],['09','Spain','Barcelona-Catalunya','2026-06-14'],['10','Austria','Spielberg','2026-06-28'],['11','Great Britain','Silverstone','2026-07-05'],['12','Belgium','Spa-Francorchamps','2026-07-19'],['13','Hungary','Budapest','2026-07-26'],['14','Netherlands','Zandvoort','2026-08-23'],['15','Italy','Monza','2026-09-06'],['16','Spain','Madrid','2026-09-13'],['17','Azerbaijan','Baku','2026-09-26'],['18','Singapore','Singapore','2026-10-11'],['19','USA','Austin','2026-10-25'],['20','Mexico','Mexico City','2026-11-01'],['21','Brazil','São Paulo','2026-11-08'],['22','Las Vegas','Las Vegas','2026-11-21'],['23','Qatar','Lusail','2026-11-29'],['24','Abu Dhabi','Yas Marina','2026-12-06']].map(([round,country,venue,date])=>({round,country,venue,date}));
+const NICK_KEY='f1_nickname_v2', WEEKEND_KEY='f1_weekend_v2';
+let selectedDriver=null, selectedRaceIds=new Set();
+const $=id=>document.getElementById(id);
+function initials(name){return name.split(' ').map(x=>x[0]).join('').slice(0,2)}
+function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$(name+'View').classList.add('active');if(name==='calendar')renderCalendar();if(name==='garage')renderGarage();if(name==='selector'){renderDrivers();renderSelectorRaces()}window.scrollTo({top:0,behavior:'smooth'})}
+function saveNickname(){const n=$('nicknameInput').value.trim();if(n.length<2){$('nicknameInput').focus();return}localStorage.setItem(NICK_KEY,n);$('nickDisplay').textContent=n;$('nicknameScreen').classList.add('hidden');}
+function loadNickname(){const n=localStorage.getItem(NICK_KEY);if(n){$('nickDisplay').textContent=n;$('nicknameScreen').classList.add('hidden')}else{$('nicknameScreen').classList.remove('hidden');setTimeout(()=>$('nicknameInput').focus(),200)}}
+function driverCard(d,i){return `<button class="driver ${selectedDriver?.name===d.name?'selected':''}" style="--team:${d.color}" onclick="selectDriver(${i})"><div class="avatar" style="--team:${d.color}"><div class="helmet"></div><div class="initials">${initials(d.name)}</div></div><div class="driver-info"><b>${d.name}</b><small>${d.team}</small></div></button>`}
+function renderDrivers(){$('driverGrid').innerHTML=drivers.map(driverCard).join('')}
+function selectDriver(i){selectedDriver=drivers[i];renderDrivers();$('selectedDriverBox').classList.remove('hidden');$('selectedDriverBox').innerHTML=`<div class="team-name" style="color:${selectedDriver.color}">${selectedDriver.team.toUpperCase()}</div><strong>${selectedDriver.name}</strong><div class="muted" style="margin-top:6px">${selectedDriver.car}</div>`;updateSaveButton()}
+function raceCard(r){const selected=selectedRaceIds.has(r.round);return `<button class="race ${selected?'selected':''}" onclick="toggleRace('${r.round}')"><div class="check">${selected?'✓':''}</div><div class="round">ROUND ${r.round}</div><h3>${r.country}</h3><p>${r.venue}</p><p style="margin-top:8px">${formatDateRange(r.date)}</p></button>`}
+function renderSelectorRaces(){$('selectorRaceGrid').innerHTML=races.map(raceCard).join('');$('raceCount').textContent='Выбрано: '+selectedRaceIds.size;updateSaveButton()}
+function toggleRace(id){selectedRaceIds.has(id)?selectedRaceIds.delete(id):selectedRaceIds.add(id);renderSelectorRaces()}
+function updateSaveButton(){$('saveBtn').disabled=!selectedDriver||selectedRaceIds.size===0}
+function saveWeekend(){if(!selectedDriver||!selectedRaceIds.size)return;const selectedRaces=races.filter(r=>selectedRaceIds.has(r.round));const data={nickname:localStorage.getItem(NICK_KEY)||'',driver:selectedDriver.name,team:selectedDriver.team,car:selectedDriver.car,races:selectedRaces,updatedAt:new Date().toISOString()};localStorage.setItem(WEEKEND_KEY,JSON.stringify(data));$('selectorMessage').innerHTML='<span class="success">✓ Гоночный уик-энд сохранён.</span>';sendTelegram(data);setTimeout(()=>showView('calendar'),450)}
+async function sendTelegram(data){try{await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nickname:data.nickname,pilot:data.driver,team:data.team,car:data.car,gps:data.races.map(r=>`${r.country} — ${r.venue}`).join('\n')})})}catch(e){}}
+function renderCalendar(){const data=JSON.parse(localStorage.getItem(WEEKEND_KEY)||'null');if(data){$('calendarSummary').innerHTML=`<b>${data.nickname||'Пилот'}</b>, твой уик-энд: <strong>${data.driver}</strong> • ${data.team} • ${data.car}<br><span class="muted">Выбрано ГП: ${data.races.length}</span><div class="actions"><button class="btn secondary" onclick="loadSavedWeekend()">ИЗМЕНИТЬ ВЫБОР</button><button class="btn secondary" onclick="clearWeekend()">ОЧИСТИТЬ</button></div>`;races.forEach(()=>{});$('calendarGrid').innerHTML=races.map(r=>`<div class="race ${data.races.some(x=>x.round===r.round)?'selected':''}" onclick="showView('selector')"><div class="check">${data.races.some(x=>x.round===r.round)?'✓':''}</div><div class="round">ROUND ${r.round}</div><h3>${r.country}</h3><p>${r.venue}</p><p style="margin-top:8px">${formatDateRange(r.date)}</p></div>`).join('')}else{$('calendarSummary').innerHTML='<b>Твой календарь пока пуст.</b><br><span class="muted">Выбери пилота и любые Гран-при в разделе «Выбор гонки».</span>';$('calendarGrid').innerHTML=races.map(r=>raceCard(r)).join('')}}
+function loadSavedWeekend(){const data=JSON.parse(localStorage.getItem(WEEKEND_KEY)||'null');if(!data)return;selectedDriver=drivers.find(d=>d.name===data.driver)||null;selectedRaceIds=new Set(data.races.map(r=>r.round));showView('selector')}
+function clearWeekend(){localStorage.removeItem(WEEKEND_KEY);selectedRaceIds.clear();renderCalendar()}
+function formatDateRange(date){const d=new Date(date+'T00:00:00');const end=new Date(d);end.setDate(end.getDate()+2);return `${d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})} – ${end.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})}`}
+function renderGarage(){const teams=[...new Map(drivers.map(d=>[d.team,d])).values()];$('garageGrid').innerHTML=teams.map(t=>{const members=drivers.filter(d=>d.team===t.team);return `<div class="team-card" style="--team:${t.color}" onclick="openGarageModal('${t.team}')"><div class="team-name">${t.team.toUpperCase()}</div><div class="car-art">🏎️</div><h3>${t.car}</h3><div class="team-drivers">${members.map(x=>x.name).join(' • ')}</div><div class="notice">Нажми, чтобы открыть гараж →</div></div>`}).join('')}
+function openGarageModal(team){const members=drivers.filter(d=>d.team===team),t=members[0];$('modalTeamName').textContent=team;$('modalBody').innerHTML=`<div class="garage-detail"><div><div class="car-display" style="--team:${t.color}">🏎️</div><div class="selected-box" style="margin-top:12px"><div class="team-name" style="color:${t.color}">${team.toUpperCase()}</div><strong>${t.car}</strong></div></div><div><h3 style="margin-top:0">Гонщики</h3>${members.map(d=>`<div class="driver-display"><div class="avatar" style="--team:${d.color}"><div class="helmet"></div><div class="initials">${initials(d.name)}</div></div><div><b>${d.name}</b><div class="muted" style="margin-top:5px">${d.team}</div><div class="notice">${d.car}</div></div></div>`).join('')}</div></div>`;$('garageModal').classList.remove('hidden')}
+function closeGarageModal(){$('garageModal').classList.add('hidden')}
+setTimeout(()=>{$('loadingScreen').classList.add('hide');setTimeout(()=>$('loadingScreen').remove(),500);loadNickname();renderDrivers();renderCalendar();renderGarage()},1100);
 </script>
-
 </body>
 </html>
