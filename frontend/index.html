@@ -1,738 +1,166 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>F1 Racing Selector</title>
-
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F1 Racing Club</title>
 <style>
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;color:#fff}
-body{background:radial-gradient(ellipse at 50% 0%,#4a0909 0,transparent 45%),linear-gradient(180deg,#0b0d13,#030408)}
-button,input{font:inherit}
-.wrap{width:min(1100px,100%);margin:auto;padding:20px 16px 55px}
-.logo{text-align:center;font-size:48px;font-weight:1000;font-style:italic;letter-spacing:-5px;margin:5px 0 25px}
-.logo span{color:#e10600}
-.screen{display:none}
-.screen.active{display:block;animation:fade .35s ease}
-@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.panel{background:#0c0e15;border:1px solid #292e3a;border-radius:22px;padding:24px;box-shadow:0 20px 65px #0008}
-h1{font-size:30px;margin:0 0 8px}
-.sub{color:#aeb3bf;margin:0 0 20px;line-height:1.5}
-.field{margin:14px 0}
-.field label{display:block;color:#aeb3bf;font-size:12px;font-weight:900;margin-bottom:7px}
-.field input{width:100%;padding:15px;border-radius:12px;border:1px solid #363b47;background:#080a0f;color:#fff;font-size:16px;outline:none}
-.field input:focus{border-color:#e10600}
-.btn{width:100%;border:0;border-radius:12px;padding:16px;margin-top:16px;background:linear-gradient(90deg,#d90000,#ff321b);color:#fff;font-size:15px;font-weight:900;cursor:pointer;transition:.2s}
-.btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
-.btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
-.back{background:#191d27;box-shadow:none;border:1px solid #343946}
-.section-label{color:#737b8a;font-size:11px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
-
-/* PILOTS */
-.drivergrid,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
-.driver{border:1px solid #303541;border-radius:15px;background:#11141c;overflow:hidden;cursor:pointer;transition:.2s}
-.driver:hover{transform:translateY(-3px);border-color:#777}
-.driver img{width:100%;height:170px;object-fit:cover;display:block;background:linear-gradient(135deg,#242a36,#08090d)}
-.dinfo{padding:12px}
-.driver b{display:block}
-.driver small{color:#9fa5b1}
-.driver.selected{border:2px solid #e10600;box-shadow:0 0 20px #e1060033}
-
-/* GARAGE */
-.garage-screen{--team:#e10600}
-.garage-panel{position:relative;overflow:hidden;padding:0;border:1px solid #343946;border-radius:20px;background:#090c12}
-.garage-top{display:flex;align-items:center;justify-content:space-between;padding:19px 24px;border-bottom:1px solid #ffffff15;background:#080a0f}
-.garage-brand{font-size:13px;font-weight:1000;letter-spacing:2px}
-.garage-brand span{color:var(--team)}
-.online{color:#8e96a5;font-size:10px;font-weight:900;letter-spacing:1px}
-.online:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#32d583;margin-right:8px;box-shadow:0 0 10px #32d583}
-.garage-stage{position:relative;min-height:530px;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--team) 25%,transparent),transparent 42%),linear-gradient(180deg,#171b25,#090b11)}
-.garage-stage:before{content:"";position:absolute;inset:0;opacity:.16;background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px);background-size:45px 45px}
-.garage-stage:after{content:"";position:absolute;bottom:15%;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--team),transparent);box-shadow:0 0 25px var(--team)}
-.garage-info{position:absolute;z-index:3;top:30px;left:30px;max-width:330px;pointer-events:none}
-.garage-eyebrow{color:var(--team);font-size:11px;font-weight:1000;letter-spacing:3px}
-.garage-team{font-size:clamp(34px,6vw,58px);font-weight:1000;letter-spacing:-2px;line-height:1;margin:12px 0 8px;text-transform:uppercase;text-shadow:0 5px 20px #000}
-.garage-driver{font-size:18px;font-weight:700;color:#e3e5e9}
-.garage-number{font-size:13px;color:#a6adbb;margin-top:9px;font-weight:800}
-.car-area{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:120px 10px 40px}
-.car-image{position:relative;z-index:2;width:95%;max-width:900px;max-height:380px;object-fit:contain;filter:drop-shadow(0 25px 28px #000c);animation:carEnter .8s ease both}
-@keyframes carEnter{from{opacity:0;transform:translateX(70px) scale(.9)}to{opacity:1;transform:none}}
-.car-fallback{position:relative;z-index:2;text-align:center;padding:30px}
-.car-fallback .emoji{font-size:110px}
-.car-fallback b{display:block;font-size:24px;margin-top:15px}
-.car-fallback span{display:block;color:#a2a9b5;font-size:12px;margin-top:8px}
-.car-model{position:absolute;z-index:3;right:25px;top:25px;border:1px solid #ffffff2a;border-radius:8px;background:#05070bbd;padding:10px 15px;font-size:12px;font-weight:1000;letter-spacing:1px}
-.car-caption{position:absolute;z-index:3;right:25px;bottom:27px;text-align:right;color:#9da5b3;font-size:10px;font-weight:900;letter-spacing:2px}
-.garage-bottom{display:grid;grid-template-columns:1fr 1fr 1fr;background:#0b0e15;border-top:1px solid #ffffff17}
-.garage-stat{padding:17px 20px;border-right:1px solid #ffffff12}
-.garage-stat:last-child{border:0}
-.garage-stat span{display:block;color:#7e8797;font-size:10px;font-weight:900;letter-spacing:1.5px;margin-bottom:7px}
-.garage-stat b{font-size:14px}
-.garage-actions{padding:0 20px 20px;background:#0b0e15}
-.garage-actions .btn{margin-top:0}
-.garage-actions .back{margin-top:10px}
-
-/* TRACKS */
-.track{position:relative;overflow:hidden;min-height:175px;border:1px solid #30333b;border-radius:16px;background:#11141b;cursor:pointer;padding:0;text-align:left;color:#fff;transition:.18s}
-.track:hover{transform:translateY(-3px);border-color:#747b88}
-.track img{width:100%;height:130px;object-fit:contain;display:block;background:#f5f5f5}
-.track .shade{position:absolute;left:0;right:0;top:76px;height:55px;background:linear-gradient(transparent,#090a0dcc)}
-.track .name{position:absolute;left:12px;bottom:11px;font-weight:900;font-size:14px;text-shadow:0 2px 6px #000}
-.track .check{position:absolute;right:10px;top:10px;width:28px;height:28px;border-radius:50%;background:#e10600;display:none;align-items:center;justify-content:center;font-weight:900}
-.track.selected{border:2px solid #e10600;box-shadow:0 0 20px #e1060033}
-.track.selected .check{display:flex}
-.count{margin-top:14px;color:#aaa;font-size:14px}
-.count b{color:#fff}
-.note{font-size:12px;color:#777;margin-top:12px;text-align:center}
-.final{text-align:center;padding:50px 20px}
-.final .big{font-size:65px}
-.final h2{font-size:29px;margin:10px 0}
-.final p{color:#aeb1b9;line-height:1.8}
-
-/* DRIVER PROFILE */
-.profile-card{
-  --profile-color:#e10600;
-  margin-top:20px;
-  overflow:hidden;
-  border:1px solid color-mix(in srgb,var(--profile-color) 55%,#343946);
-  border-radius:20px;
-  background:linear-gradient(145deg,#171b25,#080a0f);
-  box-shadow:0 15px 45px color-mix(in srgb,var(--profile-color) 15%,transparent);
-  animation:profileEnter .55s ease both;
-  transition:border-color .4s,box-shadow .4s;
-}
-@keyframes profileEnter{
-  from{opacity:0;transform:translateY(25px) scale(.97)}
-  to{opacity:1;transform:none}
-}
-.profile-photo{
-  width:100%;
-  height:330px;
-  object-fit:cover;
-  object-position:center 25%;
-  display:block;
-  background:linear-gradient(135deg,#252b38,#090b11);
-}
-.profile-content{padding:22px}
-.profile-number{
-  color:var(--profile-color);
-  font-size:14px;
-  font-weight:1000;
-  letter-spacing:3px;
-  transition:color .4s;
-}
-.profile-flag{
-  font-size:30px;
-  margin-top:8px;
-}
-.profile-name{
-  font-size:clamp(28px,5vw,43px);
-  font-weight:1000;
-  margin:10px 0;
-  letter-spacing:-1px;
-}
-.profile-team{
-  color:#aeb3bf;
-  font-size:15px;
-  font-weight:800;
-  display:flex;
-  align-items:center;
-  gap:9px;
-}
-.profile-team::before{
-  content:"";
-  display:inline-block;
-  width:5px;
-  height:23px;
-  border-radius:5px;
-  background:var(--profile-color);
-  box-shadow:0 0 15px var(--profile-color);
-}
-.profile-stats{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-  margin-top:22px;
-}
-.profile-stat{
-  padding:15px;
-  border-radius:12px;
-  background:#ffffff09;
-  border:1px solid #ffffff12;
-}
-.profile-stat span{
-  display:block;
-  color:#858d9b;
-  font-size:10px;
-  font-weight:900;
-  letter-spacing:1px;
-  margin-bottom:8px;
-}
-.profile-stat b{font-size:15px}
-.profile-buttons{padding:0 22px 22px}
-
-@media(min-width:650px){
-  .grid,.drivergrid{grid-template-columns:repeat(3,1fr)}
-}
-@media(max-width:649px){
-  .wrap{padding:12px 10px 35px}
-  .logo{font-size:40px;margin-bottom:17px}
-  .panel{padding:17px}
-  .garage-panel{padding:0}
-  .garage-stage{min-height:440px}
-  .garage-info{top:22px;left:18px;max-width:220px}
-  .garage-team{font-size:35px}
-  .garage-driver{font-size:15px}
-  .car-area{padding:135px 5px 55px}
-  .car-image{max-height:250px;width:100%}
-  .car-fallback .emoji{font-size:75px}
-  .car-model{top:18px;right:14px;padding:8px;font-size:10px}
-  .car-caption{right:13px;bottom:17px;font-size:8px}
-  .garage-bottom{grid-template-columns:1fr 1fr}
-  .garage-stat{padding:13px}
-  .garage-stat:nth-child(2){border-right:0}
-  .garage-stat:nth-child(3){grid-column:1/-1;border-top:1px solid #ffffff12}
-  .garage-actions{padding:0 13px 15px}
-  .driver img{height:135px}
-  .track img{height:110px}
-  .profile-photo{height:260px}
-}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#4a0909,transparent 45%),#07090e;color:#fff;font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+button,input{font:inherit}.hidden{display:none!important}.shell{max-width:1180px;margin:auto;padding:20px 16px 55px}.brand{font-size:38px;font-weight:1000;font-style:italic;letter-spacing:-4px}.brand span{color:#e10600}.muted{color:#9ba3b2}.eyebrow{font-size:11px;letter-spacing:2px;color:#e10600;font-weight:900}.panel{background:#10131b;border:1px solid #2a303c;border-radius:20px;padding:24px;box-shadow:0 20px 70px #0007}.auth-wrap{max-width:480px;margin:6vh auto}.auth-tabs{display:flex;gap:8px;margin:20px 0}.tab{flex:1;background:#1a1f2a;border:1px solid #343b49;color:#fff;padding:12px;border-radius:10px;cursor:pointer}.tab.active{background:#e10600;border-color:#e10600}.field{margin:13px 0}.field label{display:block;color:#aab1be;font-size:11px;font-weight:900;margin-bottom:7px}.field input{width:100%;padding:14px;border:1px solid #343b49;background:#080b11;border-radius:11px;color:white;outline:none}.field input:focus{border-color:#e10600}.btn{border:0;border-radius:11px;padding:14px 18px;background:linear-gradient(90deg,#c90000,#f22b19);color:white;font-weight:900;cursor:pointer}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.secondary{background:#1b202b;border:1px solid #343b49}.wide{width:100%;margin-top:12px}.error{color:#ff7777;min-height:20px;font-size:13px;margin-top:8px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}.user-pill{background:#151a24;border:1px solid #303746;border-radius:99px;padding:10px 15px;color:#c8ced8;font-size:13px}.hero{position:relative;overflow:hidden;min-height:250px;padding:35px;border-radius:22px;border:1px solid #3a2024;background:radial-gradient(ellipse at 80% 60%,#9e141c77,transparent 45%),linear-gradient(120deg,#171b25,#080a10);margin-bottom:20px}.hero:after{content:"🏎️";position:absolute;right:5%;bottom:0;font-size:clamp(100px,20vw,210px);filter:drop-shadow(0 15px 20px #000);opacity:.85}.hero h1{font-size:clamp(30px,5vw,54px);max-width:650px;margin:12px 0}.hero p{max-width:520px;color:#adb4c1;line-height:1.6}.menu-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.menu-card{min-height:155px;text-align:left;color:white;border:1px solid #303746;border-radius:16px;padding:20px;background:linear-gradient(145deg,#171c27,#0b0e14);cursor:pointer;transition:.2s}.menu-card:hover{transform:translateY(-4px);border-color:#e10600;box-shadow:0 12px 30px #e1060020}.menu-card .ico{font-size:30px}.menu-card b{display:block;font-size:17px;margin:13px 0 7px}.menu-card small{color:#9099a8;line-height:1.5}.view{display:none;animation:fade .25s}.view.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.view-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0 20px}.view-head h2{margin:5px 0;font-size:30px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.tile{background:#141923;border:1px solid #303746;border-radius:15px;padding:16px}.tile h3{margin:7px 0}.driver-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.driver{border:1px solid #303746;border-radius:13px;padding:15px;background:#141923;cursor:pointer}.driver.selected{border-color:#e10600;box-shadow:0 0 18px #e1060030}.driver small{display:block;color:#9da6b5;margin-top:5px}.track-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.track{padding:14px;background:#141923;border:1px solid #303746;border-radius:12px;color:#fff;text-align:left;cursor:pointer}.track.selected{border-color:#e10600;background:#2a1218}.track small{display:block;color:#9da6b5;margin-top:6px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}.stat{padding:17px;background:#141923;border:1px solid #303746;border-radius:13px}.stat b{font-size:25px;display:block}.stat span{font-size:11px;color:#929bab}.table-wrap{overflow:auto;border:1px solid #303746;border-radius:13px}table{width:100%;border-collapse:collapse;min-width:500px}th,td{text-align:left;padding:13px;border-bottom:1px solid #292f3b}th{font-size:11px;color:#929bab;letter-spacing:1px}td{font-size:14px}tr:last-child td{border-bottom:0}.profile-box{display:flex;gap:20px;align-items:center;padding:22px;background:linear-gradient(120deg,#22151a,#111722);border:1px solid #593038;border-radius:16px}.avatar{width:75px;height:75px;border-radius:50%;background:#e10600;display:grid;place-items:center;font-size:30px;font-weight:900}.history-item{padding:14px 0;border-bottom:1px solid #29303b}.history-item:last-child{border:0}.notice{font-size:12px;color:#929bab;line-height:1.6;margin-top:18px}
+@media(max-width:760px){.menu-grid,.cards{grid-template-columns:repeat(2,1fr)}.driver-grid,.track-grid{grid-template-columns:repeat(2,1fr)}.hero{padding:25px}.hero:after{right:-15px;opacity:.35}.panel{padding:18px}}
+@media(max-width:480px){.menu-grid,.cards{grid-template-columns:1fr 1fr}.menu-card{padding:14px;min-height:145px}.menu-card b{font-size:14px}.driver-grid,.track-grid{grid-template-columns:1fr 1fr}.topbar{align-items:flex-start;flex-direction:column}.profile-box{align-items:flex-start}.stats{grid-template-columns:1fr 1fr}}
 </style>
 </head>
-
 <body>
-<div class="wrap">
-<div class="logo">F<span>1</span></div>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">F<span>1</span> RACING CLUB</div>
+    <div id="accountBar" class="user-pill hidden"><span id="topNick"></span> · <button class="btn secondary" style="padding:6px 10px;margin-left:6px" onclick="logout()">Выйти</button></div>
+  </header>
 
-<!-- START -->
-<section id="s1" class="screen active">
-<div class="panel">
-<div class="section-label">F1 Racing Selector / 2026</div>
-<h1 style="margin-top:12px">Добро пожаловать</h1>
-<p class="sub">Создай свою гоночную конфигурацию</p>
-<div class="field"><label>ИМЯ</label><input id="name" placeholder="Введите имя"></div>
-<div class="field"><label>НИКНЕЙМ</label><input id="nick" placeholder="Введите никнейм"></div>
-<button class="btn" onclick="go(2)">НАЧАТЬ →</button>
-</div>
-</section>
+  <section id="authView" class="auth-wrap panel">
+    <div class="eyebrow">WELCOME TO THE PADDOCK</div>
+    <h1 style="font-size:32px;margin:10px 0">Твоя территория Формулы-1</h1>
+    <p class="muted">Создай аккаунт и собери собственный гоночный профиль.</p>
+    <div class="auth-tabs">
+      <button id="loginTab" class="tab active" onclick="switchAuth('login')">Войти</button>
+      <button id="registerTab" class="tab" onclick="switchAuth('register')">Регистрация</button>
+    </div>
+    <form id="loginForm" onsubmit="login(event)">
+      <div class="field"><label>EMAIL ИЛИ НИКНЕЙМ</label><input id="loginValue" autocomplete="username" required></div>
+      <div class="field"><label>ПАРОЛЬ</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+      <button class="btn wide">ВОЙТИ В АККАУНТ →</button>
+    </form>
+    <form id="registerForm" class="hidden" onsubmit="register(event)">
+      <div class="field"><label>ИМЯ</label><input id="regName" maxlength="50" required></div>
+      <div class="field"><label>НИКНЕЙМ (3–24 СИМВОЛА)</label><input id="regNick" minlength="3" maxlength="24" required></div>
+      <div class="field"><label>EMAIL</label><input id="regEmail" type="email" autocomplete="email" required></div>
+      <div class="field"><label>ПАРОЛЬ (МИНИМУМ 8 СИМВОЛОВ)</label><input id="regPassword" type="password" minlength="8" autocomplete="new-password" required></div>
+      <button class="btn wide">СОЗДАТЬ АККАУНТ →</button>
+    </form>
+    <div id="authError" class="error"></div>
+    <div class="notice">Пароль хранится в базе в виде криптографического хеша. Не используй пароль от других важных аккаунтов.</div>
+  </section>
 
-<!-- DRIVER SELECTION -->
-<section id="s2" class="screen">
-<div class="panel">
-<div class="section-label">Driver selection / 01</div>
-<h1 style="margin-top:12px">ВЫБЕРИ ПИЛОТА</h1>
-<p class="sub">Выбери одного пилота Формулы-1</p>
-<div class="drivergrid" id="drivers"></div>
-<button class="btn" id="driverBtn" disabled onclick="showProfile()">КАРТОЧКА ПИЛОТА →</button>
-<button class="btn back" onclick="go(1)">← НАЗАД</button>
-</div>
-</section>
+  <main id="appView" class="hidden">
+    <section id="homeView" class="view active">
+      <div class="hero">
+        <div class="eyebrow">THE WORLD OF FORMULA 1</div>
+        <h1>Добро пожаловать в паддок, <span id="helloName"></span></h1>
+        <p>Твой личный центр Формулы-1. Следи за командами, изучай трассы и собирай собственную гоночную историю.</p>
+        <button class="btn" onclick="showView('career')">ОТКРЫТЬ МОЮ КАРЬЕРУ →</button>
+      </div>
+      <div class="menu-grid">
+        <button class="menu-card" onclick="showView('career')"><div class="ico">🏆</div><b>Моя карьера</b><small>Твой гоночный профиль и история заявок</small></button>
+        <button class="menu-card" onclick="showView('calendar')"><div class="ico">🗓️</div><b>Календарь F1</b><small>Этапы сезона и гоночные уик-энды</small></button>
+        <button class="menu-card" onclick="showView('garage')"><div class="ico">🏎️</div><b>Гараж</b><small>Команды, пилоты и болиды</small></button>
+        <button class="menu-card" onclick="showView('championship')"><div class="ico">🥇</div><b>Чемпионат</b><small>Таблицы пилотов и конструкторов</small></button>
+        <button class="menu-card" onclick="showView('selector')"><div class="ico">🏁</div><b>Выбор трасс</b><small>Выбери пилота и три любимых этапа</small></button>
+        <button class="menu-card" onclick="showView('profile')"><div class="ico">👤</div><b>Мой профиль</b><small>Настройки и любимый гонщик</small></button>
+      </div>
+    </section>
 
-<!-- DRIVER PROFILE -->
-<section id="s6" class="screen">
-<div class="panel">
-<div class="section-label">Driver profile / 01</div>
-<h1 style="margin-top:12px">КАРТОЧКА ПИЛОТА</h1>
-<p class="sub">Информация о выбранном гонщике</p>
+    <section id="careerView" class="view">
+      <div class="view-head"><div><div class="eyebrow">DRIVER CAREER</div><h2>Моя карьера</h2><div class="muted">Твой личный гоночный профиль</div></div><button class="btn secondary" onclick="showView('home')">← Меню</button></div>
+      <div class="profile-box"><div class="avatar" id="careerAvatar">F1</div><div><div class="eyebrow">RACING CLUB MEMBER</div><h2 id="careerNick" style="margin:7px 0"></h2><div class="muted" id="careerEmail"></div><div class="muted" id="careerFavorite"></div></div></div>
+      <div class="stats"><div class="stat"><b id="historyCount">0</b><span>ЗАЯВОК СОЗДАНО</span></div><div class="stat"><b id="careerDriver">—</b><span>ЛЮБИМЫЙ ПИЛОТ</span></div><div class="stat"><b id="careerTeam">—</b><span>ЛЮБИМАЯ КОМАНДА</span></div></div>
+      <h3>Последние заявки</h3><div id="historyList" class="tile muted">Пока заявок нет. Попробуй выбрать три трассы!</div>
+    </section>
 
-<div class="profile-card">
-<img id="profilePhoto" class="profile-photo" src="" alt="Пилот">
+    <section id="calendarView" class="view">
+      <div class="view-head"><div><div class="eyebrow">RACE WEEKENDS</div><h2>Календарь F1</h2><div class="muted">Список этапов — даты уточняй по официальному календарю сезона</div></div><button class="btn secondary" onclick="showView('home')">← Меню</button></div>
+      <div id="calendarList" class="cards"></div>
+    </section>
 
-<div class="profile-content">
-<div class="profile-number" id="profileNumber">DRIVER #00</div>
-<div class="profile-flag" id="profileFlag">🏁</div>
-<div class="profile-name" id="profileName">PILOT NAME</div>
-<div class="profile-team" id="profileTeam">TEAM</div>
+    <section id="garageView" class="view">
+      <div class="view-head"><div><div class="eyebrow">TEAM GARAGE</div><h2>Гараж</h2><div class="muted">Выбери команду и пилота</div></div><button class="btn secondary" onclick="showView('home')">← Меню</button></div>
+      <div class="cards" id="teamCards"></div>
+      <h3 style="margin-top:24px">Пилоты</h3><div class="driver-grid" id="garageDrivers"></div>
+    </section>
 
-<div class="profile-stats">
-<div class="profile-stat">
-<span>СТАРТОВЫЙ НОМЕР</span>
-<b id="profileNumberStat">—</b>
-</div>
-<div class="profile-stat">
-<span>СТРАНА</span>
-<b id="profileCountry">—</b>
-</div>
-</div>
-</div>
+    <section id="championshipView" class="view">
+      <div class="view-head"><div><div class="eyebrow">WORLD CHAMPIONSHIP</div><h2>Чемпионат</h2><div class="muted">Демонстрационная таблица — не live-результаты</div></div><button class="btn secondary" onclick="showView('home')">← Меню</button></div>
+      <h3>Пилоты</h3><div class="table-wrap"><table><thead><tr><th>ПОЗИЦИЯ</th><th>ПИЛОТ</th><th>КОМАНДА</th><th>ОЧКИ</th></tr></thead><tbody id="driverStandings"></tbody></table></div>
+      <h3 style="margin-top:24px">Команды</h3><div class="table-wrap"><table><thead><tr><th>ПОЗИЦИЯ</th><th>КОМАНДА</th><th>ОЧКИ</th></tr></thead><tbody id="teamStandings"></tbody></table></div>
+    </section>
 
-<div class="profile-buttons">
-<button class="btn" onclick="showGarage()">ОТКРЫТЬ ГАРАЖ →</button>
-<button class="btn back" onclick="go(2)">← ВЫБРАТЬ ДРУГОГО ПИЛОТА</button>
-</div>
-</div>
-</div>
-</section>
+    <section id="selectorView" class="view">
+      <div class="view-head"><div><div class="eyebrow">YOUR RACE WEEKEND</div><h2>Выбор трасс</h2><div class="muted">Выбери пилота и ровно три этапа</div></div><button class="btn secondary" onclick="showView('home')">← Меню</button></div>
+      <div class="tile"><b>1. Выбери пилота</b><div class="driver-grid" id="selectorDrivers" style="margin-top:12px"></div></div>
+      <div class="tile" style="margin-top:14px"><b>2. Выбери три трассы</b><div class="track-grid" id="selectorTracks" style="margin-top:12px"></div><p class="muted">Выбрано: <b id="trackCount">0</b> / 3</p><button id="sendSelection" class="btn" disabled onclick="sendSelection()">ОТПРАВИТЬ ЗАЯВКУ →</button></div>
+      <div id="selectorMessage" class="error"></div>
+    </section>
 
-<!-- GARAGE -->
-<section id="s3" class="screen garage-screen">
-<div class="garage-panel">
-<div class="garage-top">
-<div class="garage-brand">F<span>1</span> RACING / GARAGE</div>
-<div class="online">TEAM GARAGE</div>
+    <section id="profileView" class="view">
+      <div class="view-head"><div><div class="eyebrow">ACCOUNT SETTINGS</div><h2>Мой профиль</h2></div><button class="btn secondary" onclick="showView('home')">← Меню</button></div>
+      <div class="panel">
+        <div class="field"><label>ИМЯ</label><input id="profileName" disabled></div>
+        <div class="field"><label>НИКНЕЙМ</label><input id="profileNick" disabled></div>
+        <div class="field"><label>EMAIL</label><input id="profileEmail" disabled></div>
+        <div class="field"><label>ЛЮБИМЫЙ ПИЛОТ</label><select id="favoriteDriver" style="width:100%;padding:13px;border-radius:10px;background:#080b11;color:white;border:1px solid #343b49"></select></div>
+        <div class="field"><label>ЛЮБИМАЯ КОМАНДА</label><select id="favoriteTeam" style="width:100%;padding:13px;border-radius:10px;background:#080b11;color:white;border:1px solid #343b49"></select></div>
+        <button class="btn" onclick="saveProfile()">СОХРАНИТЬ ИЗМЕНЕНИЯ</button><div id="profileMessage" class="muted" style="margin-top:10px"></div>
+      </div>
+      <button class="btn secondary wide" onclick="logout()">ВЫЙТИ ИЗ АККАУНТА</button>
+    </section>
+  </main>
 </div>
-
-<div class="garage-stage">
-<div class="garage-info">
-<div class="garage-eyebrow">OFFICIAL TEAM</div>
-<div class="garage-team" id="garageTeam">TEAM</div>
-<div class="garage-driver" id="garagePilot">PILOT NAME</div>
-<div class="garage-number" id="garageNumber">DRIVER / 00</div>
-</div>
-
-<div class="car-model" id="garageModel">F1 CAR</div>
-
-<div class="car-area">
-<img class="car-image" id="garageCar" src="" alt="Настоящий болид F1">
-<div class="car-fallback" id="garageFallback" style="display:none">
-<div class="emoji">🏎️</div>
-<b id="fallbackTeam">F1 Team</b>
-<span>Фотография временно недоступна</span>
-</div>
-</div>
-
-<div class="car-caption">FORMULA 1 / 2026</div>
-</div>
-
-<div class="garage-bottom">
-<div class="garage-stat"><span>TEAM</span><b id="statTeam">—</b></div>
-<div class="garage-stat"><span>DRIVER</span><b id="statDriver">—</b></div>
-<div class="garage-stat"><span>CAR MODEL</span><b id="statModel">—</b></div>
-</div>
-
-<div class="garage-actions">
-<button class="btn" onclick="go(4)">ВЫБРАТЬ ТРАССЫ →</button>
-<button class="btn back" onclick="go(6)">← К КАРТОЧКЕ ПИЛОТА</button>
-</div>
-</div>
-</section>
-
-<!-- TRACKS -->
-<section id="s4" class="screen">
-<div class="panel">
-<div class="section-label">Track selection / 02</div>
-<h1 style="margin-top:12px">ВЫБЕРИ 3 ТРАССЫ</h1>
-<p class="sub">Собери свой идеальный гоночный календарь</p>
-<div class="grid" id="tracks"></div>
-<div class="count">Выбрано: <b id="count">0</b> / 3</div>
-<button class="btn" id="finishBtn" disabled onclick="finishSelection()">ЗАВЕРШИТЬ</button>
-<button class="btn back" onclick="go(3)">← НАЗАД В ГАРАЖ</button>
-<div class="note">F1 Racing Selector</div>
-</div>
-</section>
-
-<!-- FINISH -->
-<section id="s5" class="screen">
-<div class="panel final">
-<div class="big">🏁</div>
-<h2>ЗАЯВКА ПРИНЯТА!</h2>
-<p id="result"></p>
-<button class="btn" onclick="location.reload()">НОВЫЙ ВЫБОР</button>
-</div>
-</section>
-
-</div>
-
 <script>
-"use strict";
-
+const teams={
+"Mercedes":"#00D2BE","Ferrari":"#e10600","Red Bull Racing":"#3671C6","McLaren":"#ff8000",
+"Racing Bulls":"#6692ff","Alpine":"#0093cc","Haas":"#c8cbd0","Audi":"#e00024",
+"Williams":"#1868db","Aston Martin":"#00665e","Cadillac":"#d5b875"
+};
 const drivers=[
-["George Russell","Mercedes"],["Kimi Antonelli","Mercedes"],
-["Charles Leclerc","Ferrari"],["Lewis Hamilton","Ferrari"],
-["Max Verstappen","Red Bull Racing"],["Isack Hadjar","Red Bull Racing"],
-["Lando Norris","McLaren"],["Oscar Piastri","McLaren"],
-["Liam Lawson","Racing Bulls"],["Arvid Lindblad","Racing Bulls"],
-["Pierre Gasly","Alpine"],["Franco Colapinto","Alpine"],
-["Oliver Bearman","Haas"],["Esteban Ocon","Haas"],
-["Nico Hulkenberg","Audi"],["Gabriel Bortoleto","Audi"],
-["Carlos Sainz","Williams"],["Alexander Albon","Williams"],
-["Fernando Alonso","Aston Martin"],["Lance Stroll","Aston Martin"],
+["George Russell","Mercedes"],["Kimi Antonelli","Mercedes"],["Charles Leclerc","Ferrari"],["Lewis Hamilton","Ferrari"],
+["Max Verstappen","Red Bull Racing"],["Isack Hadjar","Red Bull Racing"],["Lando Norris","McLaren"],["Oscar Piastri","McLaren"],
+["Liam Lawson","Racing Bulls"],["Arvid Lindblad","Racing Bulls"],["Pierre Gasly","Alpine"],["Franco Colapinto","Alpine"],
+["Oliver Bearman","Haas"],["Esteban Ocon","Haas"],["Nico Hulkenberg","Audi"],["Gabriel Bortoleto","Audi"],
+["Carlos Sainz","Williams"],["Alexander Albon","Williams"],["Fernando Alonso","Aston Martin"],["Lance Stroll","Aston Martin"],
 ["Sergio Perez","Cadillac"],["Valtteri Bottas","Cadillac"]
 ];
-
-/* TEAM CARS */
-const teamCars={
-"Mercedes":{
-model:"W17",color:"#00D2BE",
-image:"https://media.formula1.com/image/upload/d_common%3Af1%3A2026%3Afallback%3Acar%3A2026fallbackcarfront.png/common/f1/2026/mercedes/2026mercedescarfront.png"
-},
-"Ferrari":{
-model:"SF-26",color:"#e10600",
-image:"https://media.formula1.com/image/upload/d_common%3Af1%3A2026%3Afallback%3Acar%3A2026fallbackcarfront.png/common/f1/2026/ferrari/2026ferraricarfront.png"
-},
-"Red Bull Racing":{
-model:"RB22",color:"#3671C6",
-image:"https://media.formula1.com/image/upload/d_common%3Af1%3A2026%3Afallback%3Acar%3A2026fallbackcarfront.png/common/f1/2026/redbullracing/2026redbullracingcarfront.png"
-},
-"McLaren":{
-model:"MCL40",color:"#ff8000",
-image:"https://media.formula1.com/image/upload/d_common%3Af1%3A2026%3Afallback%3Acar%3A2026fallbackcarfront.png/common/f1/2026/mclaren/2026mclarencarfront.png"
-},
-"Racing Bulls":{
-model:"VCARB 03",color:"#6692ff",
-image:"https://media.formula1.com/image/upload/d_common%3Af1%3A2026%3Afallback%3Acar%3A2026fallbackcarfront.png/common/f1/2026/racingbulls/2026racingbullscarfront.png"
-},
-"Alpine":{
-model:"A526",color:"#0093cc",
-image:"https://media.formula1.com/image/upload/d_common%3Af1%3A2026%3Afallback%3Acar%3A2026fallbackcarfront.png/common/f1/2026/alpine/2026alpinecarfront.png"
-},
-"Haas":{
-model:"VF-26",color:"#c8cbd0",
-image:"https://media.formula1.com/image/upload/d_common%3Af1%3A2026%3Afallback%3Acar%3A2026fallbackcarfront.png/common/f1/2026/haas/2026haascarfront.png"
-},
-"Audi":{
-model:"R26",color:"#e00024",
-image:"https://media.formula1.com/image/upload/d_common%3Af1%3A2026%3Afallback%3Acar%3A2026fallbackcarfront.png/common/f1/2026/audi/2026audicarfront.png"
-},
-"Williams":{
-model:"FW48",color:"#1868db",
-image:"https://media.formula1.com/image/upload/d_common%3Af1%3A2026%3Afallback%3Acar%3A2026fallbackcarright.png/common/f1/2026/williams/2026williamscarright.png"
-},
-"Aston Martin":{
-model:"AMR26",color:"#00665e",
-image:"https://media.formula1.com/image/upload/d_common%3Af1%3A2026%3Afallback%3Acar%3A2026fallbackcarfront.png/common/f1/2026/astonmartin/2026astonmartincarfront.png"
-},
-"Cadillac":{
-model:"MAC-26",color:"#d5b875",
-image:"https://media.formula1.com/image/upload/d_common%3Af1%3A2026%3Afallback%3Acar%3A2026fallbackcarfront.png/common/f1/2026/cadillac/2026cadillaccarfront.png"
-}
-};
-
-const driverNumbers={
-"George Russell":"63","Kimi Antonelli":"12",
-"Charles Leclerc":"16","Lewis Hamilton":"44",
-"Max Verstappen":"3","Isack Hadjar":"6",
-"Lando Norris":"1","Oscar Piastri":"81",
-"Liam Lawson":"30","Arvid Lindblad":"41",
-"Pierre Gasly":"10","Franco Colapinto":"43",
-"Oliver Bearman":"87","Esteban Ocon":"31",
-"Nico Hulkenberg":"27","Gabriel Bortoleto":"5",
-"Carlos Sainz":"55","Alexander Albon":"23",
-"Fernando Alonso":"14","Lance Stroll":"18",
-"Sergio Perez":"11","Valtteri Bottas":"77"
-};
-
-const driverCountries={
-"George Russell":"Великобритания",
-"Kimi Antonelli":"Италия",
-"Charles Leclerc":"Монако",
-"Lewis Hamilton":"Великобритания",
-"Max Verstappen":"Нидерланды",
-"Isack Hadjar":"Франция",
-"Lando Norris":"Великобритания",
-"Oscar Piastri":"Австралия",
-"Liam Lawson":"Новая Зеландия",
-"Arvid Lindblad":"Великобритания",
-"Pierre Gasly":"Франция",
-"Franco Colapinto":"Аргентина",
-"Oliver Bearman":"Великобритания",
-"Esteban Ocon":"Франция",
-"Nico Hulkenberg":"Германия",
-"Gabriel Bortoleto":"Бразилия",
-"Carlos Sainz":"Испания",
-"Alexander Albon":"Таиланд",
-"Fernando Alonso":"Испания",
-"Lance Stroll":"Канада",
-"Sergio Perez":"Мексика",
-"Valtteri Bottas":"Финляндия"
-};
-
-const driverFlags={
-"George Russell":"🇬🇧",
-"Kimi Antonelli":"🇮🇹",
-"Charles Leclerc":"🇲🇨",
-"Lewis Hamilton":"🇬🇧",
-"Max Verstappen":"🇳🇱",
-"Isack Hadjar":"🇫🇷",
-"Lando Norris":"🇬🇧",
-"Oscar Piastri":"🇦🇺",
-"Liam Lawson":"🇳🇿",
-"Arvid Lindblad":"🇬🇧",
-"Pierre Gasly":"🇫🇷",
-"Franco Colapinto":"🇦🇷",
-"Oliver Bearman":"🇬🇧",
-"Esteban Ocon":"🇫🇷",
-"Nico Hulkenberg":"🇩🇪",
-"Gabriel Bortoleto":"🇧🇷",
-"Carlos Sainz":"🇪🇸",
-"Alexander Albon":"🇹🇭",
-"Fernando Alonso":"🇪🇸",
-"Lance Stroll":"🇨🇦",
-"Sergio Perez":"🇲🇽",
-"Valtteri Bottas":"🇫🇮"
-};
-
-/* TRACK IMAGES */
-const imgs={
-Australia:"https://media.formula1.com/image/upload/t_16by9Centre/c_lfill%2Cw_3392/q_auto/v1740000000/fom-website/2026/Circuit%20maps/2026trackmelbournedetailed.webp",
-China:"https://cloudfront-us-east-1.images.arcpublishing.com/infobae/QSKIXSOKJBH7TOJQBOV26B6MTU.jpg",
-Japan:"https://cdn-image.as-web.jp/2026/03/27131810/2026tracksuzukadetailed.jpg",
-Bahrain:"https://cms-images.acc.indazn.com/di/library/DAZN_News/d3/c0/sakhir-circuit-bahrain-gp-f1_111w5ugdzb3sj14yzns6g56u7a.png?h=422&quality=80&t=551456263&w=750",
-Saudi:"https://img2.51gt3.com/rac/round/202507/series_watermarked_1753082657739.jpg",
-Miami:"https://media.formula1.com/image/upload/c_lfill%2Cw_3392/q_auto/v1740000001/fom-website/2026/Miami/2026trackmiamidetailed%20%281%29.webp",
-Imola:"https://images.squarespace-cdn.com/content/v1/65163ec68283547433e26040/fc711c59-acda-4e6f-9eff-b5dac225df24/Screenshot%2B2024-05-21%2Bat%2B7.46.15%2BPM.png",
-Monaco:"https://dm.explorajourneys.com/is/image/ExploraProd/MCMMCM-05-V1-map-en?fit=constrain&fmt=webp&hei=1080&ts=1777470001978&wid=1920",
-Barcelona:"https://media.formula1.com/image/upload/t_16by9Centre/c_lfill%2Cw_3392/q_auto/v1740000001/fom-website/2026/Barcelona-Catalunya/2026trackcatalunyadetailed.webp",
-Canada:"https://media.formula1.com/image/upload/t_16by9Centre/c_lfill%2Cw_3392/q_auto/v1740000001/fom-website/2026/Canada/2026trackvilleneuvedetailed.webp",
-Austria:"https://media.formula1.com/image/upload/t_16by9Centre/c_lfill%2Cw_3392/q_auto/v1740000001/fom-website/2026/Austria/2026trackspielbergdetailed.webp",
-Silverstone:"https://media.formula1.com/image/upload/c_fit%2Ch_704/q_auto/v1740000001/common/f1/2026/track/2026tracksilverstonedetailed.webp",
-Spa:"https://media.formula1.com/image/upload/t_16by9Centre/c_lfill%2Cw_3392/q_auto/v1740000001/fom-website/2026/Belgium/2026trackspafrancorchampsdetailed.webp",
-Hungary:"https://blog.f1livepulse.com/_next/image?q=75&url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ff1-live-pulse-27147.firebasestorage.app%2Fo%2Fblog-images%252F1784620301328-2026trackhungaroringdetailed.png%3Falt%3Dmedia%26token%3Dedc5ca80-c45d-4c03-9f9f-e0511ce06e5e&w=3840",
-Zandvoort:"https://media.formula1.com/image/upload/t_16by9Centre/c_lfill%2Cw_3392/q_auto/v1740000001/fom-website/2026/Netherlands/2026trackzandvoortdetailed.webp",
-Monza:"https://blog.f1livepulse.com/_next/image?q=75&url=https%3A%2F%2Ffirebasestorage.googleapis.com%2Fv0%2Fb%2Ff1-live-pulse-27147.firebasestorage.app%2Fo%2Fblog-images%252F1788199613846-IMG_0642.png%3Falt%3Dmedia%26token%3Db0c7b711-d8a9-49c2-a443-6034ecda0d02&w=3840",
-Madrid:"https://media.formula1.com/image/upload/c_fit%2Ch_704/q_auto/v1740000001/common/f1/2026/track/2026trackmadringdetailed.webp",
-Baku:"https://media.formula1.com/image/upload/t_16by9Centre/c_lfill%2Cw_3392/q_auto/v1740000001/fom-website/2026/Azerbaijan/2026trackbakudetailed.webp",
-Singapore:"https://cdn-8.motorsport.com/images/amp/63vPzJEY/s6/formula-1-news-2022-updated-ma-2.jpg",
-Austin:"https://media.formula1.com/image/upload/c_fit%2Ch_704/q_auto/v1740000000/common/f1/2026/track/2026trackaustindetailed.webp",
-Mexico:"https://media.formula1.com/image/upload/c_fit%2Ch_704/q_auto/v1740000001/common/f1/2026/track/2026trackmexicocitydetailed.webp",
-Brazil:"https://media.formula1.com/image/upload/c_fit%2Ch_704/q_auto/v1740000001/common/f1/2026/track/2026trackinterlagosdetailed.webp",
-LasVegas:"https://media.formula1.com/image/upload/c_fit%2Ch_704/q_auto/v1740000000/common/f1/2026/track/2026tracklasvegasdetailed.webp",
-Qatar:"https://media.formula1.com/image/upload/c_fit%2Ch_704/q_auto/v1740000000/common/f1/2026/track/2026tracklusaildetailed.webp",
-AbuDhabi:"https://media.formula1.com/image/upload/c_fit%2Ch_704/q_auto/v1740000001/common/f1/2026/track/2026trackyasmarinacircuitdetailed.webp"
-};
-
 const tracks=[
-["Australia","Австралия — Albert Park"],
-["China","Китай — Shanghai"],
-["Japan","Япония — Suzuka"],
-["Bahrain","Бахрейн — Sakhir"],
-["Saudi","Саудовская Аравия — Jeddah"],
-["Miami","США — Miami"],
-["Imola","Италия — Imola"],
-["Monaco","Монако — Monaco"],
-["Barcelona","Испания — Barcelona-Catalunya"],
-["Canada","Канада — Montreal"],
-["Austria","Австрия — Red Bull Ring"],
-["Silverstone","Великобритания — Silverstone"],
-["Spa","Бельгия — Spa-Francorchamps"],
-["Hungary","Венгрия — Hungaroring"],
-["Zandvoort","Нидерланды — Zandvoort"],
-["Monza","Италия — Monza"],
-["Madrid","Испания — Madrid"],
-["Baku","Азербайджан — Baku"],
-["Singapore","Сингапур — Marina Bay"],
-["Austin","США — Austin / COTA"],
-["Mexico","Мексика — Mexico City"],
-["Brazil","Бразилия — Interlagos"],
-["LasVegas","США — Las Vegas"],
-["Qatar","Катар — Lusail"],
-["AbuDhabi","Абу-Даби — Yas Marina"]
+["Австралия","Albert Park"],["Китай","Shanghai"],["Япония","Suzuka"],["Бахрейн","Sakhir"],["Саудовская Аравия","Jeddah"],
+["США","Miami"],["Монако","Monaco"],["Испания","Barcelona"],["Канада","Montreal"],["Австрия","Red Bull Ring"],
+["Великобритания","Silverstone"],["Бельгия","Spa-Francorchamps"],["Венгрия","Hungaroring"],["Нидерланды","Zandvoort"],
+["Италия","Monza"],["Азербайджан","Baku"],["Сингапур","Marina Bay"],["США","Austin"],["Мексика","Mexico City"],
+["Бразилия","Interlagos"],["США","Las Vegas"],["Катар","Lusail"],["Абу-Даби","Yas Marina"]
 ];
-
-let pilot=null;
-let selected=[];
-
-function go(number){
-  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
-  document.getElementById("s"+number).classList.add("active");
-  window.scrollTo(0,0);
+const calendarNames=["Австралия — Albert Park","Китай — Shanghai","Япония — Suzuka","Бахрейн — Sakhir","Саудовская Аравия — Jeddah","Майами — Miami","Монако — Monaco","Испания — Barcelona","Канада — Montreal","Австрия — Red Bull Ring","Великобритания — Silverstone","Бельгия — Spa-Francorchamps","Венгрия — Hungaroring","Нидерланды — Zandvoort","Италия — Monza","Азербайджан — Baku","Сингапур — Marina Bay","США — Austin","Мексика — Mexico City","Бразилия — Interlagos","Лас-Вегас — Las Vegas","Катар — Lusail","Абу-Даби — Yas Marina"];
+let user=null, chosenPilot="", chosenTracks=[];
+const $=id=>document.getElementById(id);
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+async function api(url,method="GET",body){const r=await fetch(url,{method,headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined,credentials:"same-origin"});let d={};try{d=await r.json()}catch{}if(!r.ok)throw new Error(d.detail||"Ошибка запроса");return d;}
+function switchAuth(mode){const reg=mode==="register";$("loginForm").classList.toggle("hidden",reg);$("registerForm").classList.toggle("hidden",!reg);$("loginTab").classList.toggle("active",!reg);$("registerTab").classList.toggle("active",reg);$("authError").textContent="";}
+async function login(e){e.preventDefault();$("authError").textContent="";try{const d=await api("/api/login","POST",{login:$("loginValue").value,password:$("loginPassword").value});enterApp(d.user);}catch(err){$("authError").textContent=err.message;}}
+async function register(e){e.preventDefault();$("authError").textContent="";try{const d=await api("/api/register","POST",{name:$("regName").value,nickname:$("regNick").value,email:$("regEmail").value,password:$("regPassword").value});enterApp(d.user);}catch(err){$("authError").textContent=err.message;}}
+async function logout(){try{await api("/api/logout","POST",{});}catch{}user=null;$("appView").classList.add("hidden");$("accountBar").classList.add("hidden");$("authView").classList.remove("hidden");switchAuth("login");}
+async function enterApp(u){user=u;$("authView").classList.add("hidden");$("appView").classList.remove("hidden");$("accountBar").classList.remove("hidden");$("topNick").textContent=u.nickname;$("helloName").textContent=esc(u.name);populateProfile();buildMenuData();await refreshCareer();showView("home");}
+function showView(name){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$(name+"View").classList.add("active");window.scrollTo(0,0);if(name==="career")refreshCareer();}
+function populateProfile(){
+$("careerNick").textContent=user.nickname;$("careerEmail").textContent=user.email;$("careerAvatar").textContent=(user.nickname[0]||"F").toUpperCase();
+$("profileName").value=user.name;$("profileNick").value=user.nickname;$("profileEmail").value=user.email;
+$("favoriteDriver").innerHTML='<option value="">Не выбран</option>'+drivers.map(d=>`<option>${esc(d[0])}</option>`).join("");
+$("favoriteTeam").innerHTML='<option value="">Не выбрана</option>'+Object.keys(teams).map(t=>`<option>${esc(t)}</option>`).join("");
+$("favoriteDriver").value=user.favorite_driver||"";$("favoriteTeam").value=user.favorite_team||"";
+$("careerDriver").textContent=user.favorite_driver||"—";$("careerTeam").textContent=user.favorite_team||"—";
+$("careerFavorite").textContent=user.favorite_driver?("Любимый пилот: "+user.favorite_driver):"Добавь любимого пилота в настройках профиля";
 }
-
-function showProfile(){
-  if(!pilot)return;
-
-  const driver=drivers.find(d=>d[0]===pilot);
-  if(!driver)return;
-
-  const number=driverNumbers[pilot]||"00";
-  const car=teamCars[driver[1]];
-  if(!car)return;
-
-  document.querySelector(".profile-card")
-    .style.setProperty("--profile-color",car.color);
-
-  document.getElementById("profileFlag").textContent=
-    driverFlags[pilot]||"🏁";
-
-  const slug=pilot.toLowerCase().replace(/ /g,"-")+".png";
-  const photo=document.getElementById("profilePhoto");
-
-  photo.onerror=()=>{
-    photo.onerror=null;
-    photo.removeAttribute("src");
-    photo.style.display="none";
-  };
-
-  photo.onload=()=>{
-    photo.style.display="block";
-  };
-
-  photo.style.display="block";
-  photo.src="images/drivers/"+slug;
-
-  document.getElementById("profileName").textContent=pilot;
-  document.getElementById("profileTeam").textContent=driver[1];
-  document.getElementById("profileNumber").textContent="DRIVER #"+number;
-  document.getElementById("profileNumberStat").textContent="#"+number;
-  document.getElementById("profileCountry").textContent=
-    driverCountries[pilot]||"—";
-
-  go(6);
+async function saveProfile(){try{const d=await api("/api/profile","PUT",{favorite_driver:$("favoriteDriver").value,favorite_team:$("favoriteTeam").value});user=d.user;populateProfile();$("profileMessage").textContent="Профиль сохранён ✓";}catch(e){$("profileMessage").textContent=e.message;}}
+async function refreshCareer(){try{const d=await api("/api/history");$("historyCount").textContent=d.items.length;if(!d.items.length){$("historyList").textContent="Пока заявок нет. Попробуй выбрать три трассы!";return;}$("historyList").innerHTML=d.items.map(i=>`<div class="history-item"><b>${esc(i.pilot)}</b><div class="muted">${i.tracks.map(esc).join(" · ")}</div><small class="muted">${new Date(i.created_at).toLocaleString("ru-RU")}</small></div>`).join("");}catch{}}
+function buildMenuData(){
+$("calendarList").innerHTML=calendarNames.map((n,i)=>`<div class="tile"><div class="eyebrow">ROUND ${String(i+1).padStart(2,"0")}</div><h3>${esc(n)}</h3><div class="muted">Этап чемпионата</div></div>`).join("");
+$("teamCards").innerHTML=Object.entries(teams).map(([t,c])=>`<div class="tile" style="border-top:3px solid ${c}"><div style="font-size:24px">🏎️</div><h3>${esc(t)}</h3><div class="muted">Команда Формулы-1</div></div>`).join("");
+$("garageDrivers").innerHTML=drivers.map(d=>`<div class="driver"><b>${esc(d[0])}</b><small>${esc(d[1])}</small></div>`).join("");
+const points=[["Lando Norris","McLaren",0],["Max Verstappen","Red Bull Racing",0],["Oscar Piastri","McLaren",0],["Charles Leclerc","Ferrari",0],["George Russell","Mercedes",0],["Lewis Hamilton","Ferrari",0],["Carlos Sainz","Williams",0],["Fernando Alonso","Aston Martin",0]];
+$("driverStandings").innerHTML=points.map((p,i)=>`<tr><td>${i+1}</td><td>${p[0]}</td><td>${p[1]}</td><td>—</td></tr>`).join("");
+$("teamStandings").innerHTML=Object.keys(teams).map((t,i)=>`<tr><td>${i+1}</td><td>${t}</td><td>—</td></tr>`).join("");
+$("selectorDrivers").innerHTML=drivers.map(d=>`<div class="driver" data-pilot="${esc(d[0])}" onclick="pickPilot(this,'${esc(d[0])}')"><b>${esc(d[0])}</b><small>${esc(d[1])}</small></div>`).join("");
+$("selectorTracks").innerHTML=tracks.map((t,i)=>`<button class="track" data-track="${i}" onclick="pickTrack(this,${i})"><b>${esc(t[0])}</b><small>${esc(t[1])}</small></button>`).join("");
 }
-
-function showGarage(){
-  if(!pilot)return;
-
-  const driver=drivers.find(d=>d[0]===pilot);
-  if(!driver)return;
-
-  const team=driver[1];
-  const car=teamCars[team];
-  if(!car)return;
-
-  const screen=document.getElementById("s3");
-  screen.style.setProperty("--team",car.color);
-
-  document.getElementById("garageTeam").textContent=team;
-  document.getElementById("garagePilot").textContent=pilot;
-  document.getElementById("garageNumber").textContent=
-    "DRIVER / #"+(driverNumbers[pilot]||"00");
-  document.getElementById("garageModel").textContent=car.model;
-  document.getElementById("statTeam").textContent=team;
-  document.getElementById("statDriver").textContent=pilot;
-  document.getElementById("statModel").textContent=car.model;
-
-  const img=document.getElementById("garageCar");
-  const fallback=document.getElementById("garageFallback");
-
-  fallback.style.display="none";
-  img.style.display="block";
-
-  img.onerror=()=>{
-    img.style.display="none";
-    document.getElementById("fallbackTeam").textContent=team;
-    fallback.style.display="block";
-  };
-
-  img.onload=()=>{
-    img.style.animation="none";
-    void img.offsetWidth;
-    img.style.animation="";
-  };
-
-  img.src=car.image;
-  go(3);
-}
-
-function initDrivers(){
-  const container=document.getElementById("drivers");
-
-  drivers.forEach(driver=>{
-    const card=document.createElement("div");
-    card.className="driver";
-
-    const slug=driver[0].toLowerCase().replace(/ /g,"-")+".png";
-
-    card.innerHTML=`
-      <img src="images/drivers/${slug}" alt="${escapeHtml(driver[0])}" onerror="this.style.display='none'">
-      <div class="dinfo">
-        <b>${escapeHtml(driver[0])}</b>
-        <small>${escapeHtml(driver[1])}</small>
-      </div>`;
-
-    card.addEventListener("click",()=>{
-      document.querySelectorAll(".driver").forEach(item=>
-        item.classList.remove("selected")
-      );
-
-      card.classList.add("selected");
-      pilot=driver[0];
-      document.getElementById("driverBtn").disabled=false;
-    });
-
-    container.appendChild(card);
-  });
-}
-
-function initTracks(){
-  const container=document.getElementById("tracks");
-
-  tracks.forEach((track,index)=>{
-    const card=document.createElement("button");
-    card.type="button";
-    card.className="track";
-
-    card.innerHTML=`
-      <img src="${imgs[track[0]]}" alt="${escapeHtml(track[1])}" loading="lazy" onerror="this.style.opacity='.2'">
-      <div class="shade"></div>
-      <div class="name">${escapeHtml(track[1])}</div>
-      <div class="check">✓</div>`;
-
-    card.addEventListener("click",()=>{
-      const position=selected.indexOf(index);
-
-      if(position!==-1){
-        selected.splice(position,1);
-        card.classList.remove("selected");
-      }else if(selected.length<3){
-        selected.push(index);
-        card.classList.add("selected");
-      }
-
-      document.getElementById("count").textContent=selected.length;
-      document.getElementById("finishBtn").disabled=selected.length!==3;
-    });
-
-    container.appendChild(card);
-  });
-}
-
-async function finishSelection(){
-  const name=document.getElementById("name").value.trim()||"Без имени";
-  const nick=document.getElementById("nick").value.trim()||"Без ника";
-  const chosenTracks=selected.map(index=>tracks[index][1]);
-
-  const finishBtn=document.getElementById("finishBtn");
-  finishBtn.disabled=true;
-  finishBtn.textContent="ОТПРАВЛЯЕМ ЗАЯВКУ...";
-
-  try{
-    const response=await fetch("/api/submit",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        name:name,
-        nickname:nick,
-        pilot:pilot,
-        tracks:chosenTracks
-      })
-    });
-
-    const data=await response.json();
-
-    if(!response.ok)throw new Error(data.detail||"Ошибка отправки");
-
-    document.getElementById("result").innerHTML=`
-      Имя: <b>${escapeHtml(name)}</b><br>
-      Никнейм: <b>${escapeHtml(nick)}</b><br>
-      Пилот: <b>${escapeHtml(pilot)}</b><br>
-      Трассы: <b>${chosenTracks.map(escapeHtml).join(", ")}</b><br><br>
-      <span style="color:#35d07f">✓ Заявка отправлена в Telegram!</span>`;
-
-    go(5);
-
-  }catch(error){
-    alert("Не удалось отправить заявку: "+error.message);
-  }finally{
-    finishBtn.disabled=false;
-    finishBtn.textContent="ЗАВЕРШИТЬ";
-  }
-}
-
-function escapeHtml(value){
-  return String(value).replace(/[&<>"']/g,ch=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  }[ch]));
-}
-
-initDrivers();
-initTracks();
+function pickPilot(el,name){document.querySelectorAll("#selectorDrivers .driver").forEach(x=>x.classList.remove("selected"));el.classList.add("selected");chosenPilot=name;updateSend();}
+function pickTrack(el,index){const at=chosenTracks.indexOf(index);if(at>=0){chosenTracks.splice(at,1);el.classList.remove("selected");}else if(chosenTracks.length<3){chosenTracks.push(index);el.classList.add("selected");} $("trackCount").textContent=chosenTracks.length;updateSend();}
+function updateSend(){$("sendSelection").disabled=!(chosenPilot&&chosenTracks.length===3);}
+async function sendSelection(){const tracksChosen=chosenTracks.map(i=>tracks[i][0]+" — "+tracks[i][1]);$("selectorMessage").textContent="Отправляем...";try{await api("/api/submit","POST",{name:user.name,nickname:user.nickname,pilot:chosenPilot,tracks:tracksChosen});$("selectorMessage").textContent="Заявка сохранена и отправлена в Telegram ✓";chosenTracks=[];chosenPilot="";document.querySelectorAll(".selected").forEach(x=>x.classList.remove("selected"));$("trackCount").textContent="0";updateSend();refreshCareer();}catch(e){$("selectorMessage").textContent=e.message;}}
+(async()=>{try{const d=await api("/api/me");await enterApp(d.user);}catch{}})();
 </script>
-</body>
-</html>
+</body></html>
