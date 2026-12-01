@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -11,107 +12,187 @@ html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif;color:
 body{
   min-height:100vh;
   background:
-    radial-gradient(circle at 50% 0%,rgba(225,6,0,.28),transparent 42%),
-    linear-gradient(180deg,#090b12 0%,#030409 100%);
+    radial-gradient(ellipse at 50% 0%,rgba(225,6,0,.2),transparent 48%),
+    linear-gradient(180deg,#0b0d13,#030408);
 }
-body:before{
-  content:"";position:fixed;inset:0;pointer-events:none;
-  background:linear-gradient(120deg,rgba(255,255,255,.025),transparent 35%,rgba(255,0,0,.025));
-}
-.wrap{width:min(980px,100%);margin:auto;padding:20px 16px 50px}
+button,input{font:inherit}
+.wrap{width:min(1100px,100%);margin:auto;padding:20px 16px 55px}
 .logo{
-  text-align:center;font-size:52px;font-weight:1000;font-style:italic;
-  letter-spacing:-5px;margin:5px 0 24px;text-shadow:0 8px 30px #000
+  text-align:center;font-size:48px;font-weight:1000;font-style:italic;
+  letter-spacing:-5px;margin:5px 0 25px
 }
 .logo span{color:#e10600}
 .screen{display:none}
-.screen.active{display:block}
+.screen.active{display:block;animation:screenIn .35s ease}
+@keyframes screenIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
 .panel{
-  background:rgba(10,12,18,.94);border:1px solid #303541;border-radius:22px;
-  padding:22px;box-shadow:0 18px 60px rgba(0,0,0,.5);overflow:hidden
+  background:rgba(12,14,21,.96);
+  border:1px solid #292e3a;border-radius:22px;
+  padding:24px;box-shadow:0 20px 65px #0008;
 }
 h1{font-size:30px;margin:0 0 8px}
 .sub{color:#aeb3bf;margin:0 0 20px;line-height:1.5}
-.field{margin:13px 0}
-.field label{display:block;color:#aeb3bf;font-size:12px;font-weight:800;margin-bottom:7px}
+
+.field{margin:14px 0}
+.field label{display:block;color:#aeb3bf;font-size:12px;font-weight:900;margin-bottom:7px}
 .field input{
   width:100%;padding:15px;border-radius:12px;border:1px solid #363b47;
   background:#080a0f;color:#fff;font-size:16px;outline:none
 }
 .field input:focus{border-color:#e10600}
+
 .btn{
-  width:100%;border:0;border-radius:13px;padding:15px;margin-top:16px;
-  background:linear-gradient(90deg,#e10600,#ff2b16);color:#fff;font-size:16px;
-  font-weight:900;cursor:pointer;transition:.15s;box-shadow:0 8px 25px rgba(225,6,0,.18)
+  width:100%;border:0;border-radius:12px;padding:16px;margin-top:16px;
+  background:linear-gradient(90deg,#d90000,#ff321b);
+  color:#fff;font-size:15px;font-weight:900;cursor:pointer;
+  transition:.2s;box-shadow:0 8px 25px #e1060033
 }
-.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.12)}
 .btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
-.back{
-  background:#171a22;box-shadow:none;border:1px solid #343946
+.back{background:#191d27;box-shadow:none;border:1px solid #343946}
+
+.section-label{
+  color:#737b8a;font-size:11px;font-weight:900;
+  letter-spacing:2px;text-transform:uppercase
 }
 
-/* Drivers */
+/* PILOTS */
 .drivergrid,.grid{
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;margin-top:20px
 }
 .driver{
-  border:1px solid #30333b;border-radius:16px;background:#11141b;overflow:hidden;
-  cursor:pointer;transition:.15s
+  border:1px solid #303541;border-radius:15px;background:#11141c;
+  overflow:hidden;cursor:pointer;transition:.2s
 }
-.driver:hover{transform:translateY(-2px);border-color:#666d7c}
+.driver:hover{transform:translateY(-3px);border-color:#777}
 .driver img{
   width:100%;height:170px;object-fit:cover;display:block;
-  background:linear-gradient(135deg,#171b25,#07080c)
+  background:linear-gradient(135deg,#242a36,#08090d)
 }
-.dinfo{padding:10px}
+.dinfo{padding:12px}
 .driver b{display:block}
-.driver small{color:#9fa2ab}
-.driver.selected{border:2px solid #e10600;box-shadow:0 0 0 2px rgba(225,6,0,.15)}
+.driver small{color:#9fa5b1}
+.driver.selected{border:2px solid #e10600;box-shadow:0 0 20px #e1060033}
 
-/* Garage */
-.garage{text-align:left}
-.garage-head{
-  display:flex;justify-content:space-between;align-items:flex-end;gap:12px;
-  border-bottom:1px solid #292d36;padding-bottom:15px;margin-bottom:15px
+/* GAME GARAGE */
+.garage-screen{
+  --team:#e10600;
+  --team2:#7d0000;
 }
-.team-name{
-  font-size:36px;font-weight:1000;letter-spacing:-1px
+.garage-panel{
+  position:relative;overflow:hidden;padding:0;
+  border:1px solid #343946;border-radius:20px;
+  background:#090c12;
 }
-.pilot-name{color:#bfc3cc;font-size:17px}
-.car-box{
-  position:relative;min-height:390px;border-radius:18px;overflow:hidden;
-  display:flex;align-items:center;justify-content:center;
+.garage-top{
+  position:relative;z-index:2;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:19px 24px;border-bottom:1px solid #ffffff15;
+  background:#080a0f;
+}
+.garage-brand{font-size:13px;font-weight:1000;letter-spacing:2px}
+.garage-brand span{color:var(--team)}
+.online{
+  color:#8e96a5;font-size:10px;font-weight:900;letter-spacing:1px
+}
+.online:before{
+  content:"";display:inline-block;width:7px;height:7px;
+  border-radius:50%;background:#32d583;margin-right:8px;
+  box-shadow:0 0 10px #32d583
+}
+.garage-stage{
+  position:relative;min-height:530px;overflow:hidden;
   background:
-    radial-gradient(circle at 50% 55%,rgba(255,255,255,.09),transparent 35%),
-    linear-gradient(135deg,#11151f,#07080c 65%);
-  border:1px solid #343946
+    radial-gradient(ellipse at 50% 70%,color-mix(in srgb,var(--team) 25%,transparent),transparent 42%),
+    linear-gradient(180deg,#171b25 0%,#090b11 80%);
 }
-.car-box:after{
-  content:"";position:absolute;left:8%;right:8%;bottom:16%;
-  height:2px;background:linear-gradient(90deg,transparent,#e10600,transparent);
-  box-shadow:0 0 25px rgba(225,6,0,.5)
+.garage-stage:before{
+  content:"";position:absolute;inset:0;opacity:.16;
+  background-image:
+    linear-gradient(#ffffff12 1px,transparent 1px),
+    linear-gradient(90deg,#ffffff12 1px,transparent 1px);
+  background-size:45px 45px;
+  mask-image:linear-gradient(transparent,#000);
 }
-.car-box img{
-  position:relative;z-index:1;max-width:92%;max-height:350px;
-  object-fit:contain;display:block;filter:drop-shadow(0 18px 25px rgba(0,0,0,.7))
+.garage-stage:after{
+  content:"";position:absolute;bottom:15%;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--team),transparent);
+  box-shadow:0 0 25px var(--team)
+}
+.garage-info{
+  position:absolute;z-index:3;top:30px;left:30px;
+  max-width:330px;pointer-events:none
+}
+.garage-eyebrow{
+  color:var(--team);font-size:11px;font-weight:1000;
+  letter-spacing:3px;text-transform:uppercase
+}
+.garage-team{
+  font-size:clamp(34px,6vw,58px);font-weight:1000;
+  letter-spacing:-2px;line-height:1;margin:12px 0 8px;
+  text-transform:uppercase;text-shadow:0 5px 20px #000
+}
+.garage-driver{font-size:18px;font-weight:700;color:#e3e5e9}
+.garage-number{
+  font-size:13px;color:#a6adbb;margin-top:9px;font-weight:800
+}
+.car-area{
+  position:absolute;inset:0;display:flex;align-items:center;
+  justify-content:center;padding:120px 10px 40px
+}
+.car-image{
+  position:relative;z-index:2;width:95%;max-width:900px;
+  max-height:380px;object-fit:contain;
+  filter:drop-shadow(0 25px 28px #000c);
+  animation:carEnter .8s cubic-bezier(.2,.8,.2,1) both
+}
+@keyframes carEnter{
+  from{opacity:0;transform:translateX(80px) scale(.9)}
+  to{opacity:1;transform:translateX(0) scale(1)}
 }
 .car-fallback{
-  position:relative;z-index:1;text-align:center;color:#fff;padding:40px
+  position:relative;z-index:2;text-align:center;padding:30px;
+  animation:carEnter .8s ease both
 }
-.car-fallback .emoji{font-size:100px;line-height:1}
+.car-fallback .emoji{font-size:110px;filter:drop-shadow(0 20px 20px #000)}
 .car-fallback b{display:block;font-size:24px;margin-top:15px}
-.car-fallback span{display:block;color:#9fa5b1;margin-top:6px}
-.model{
-  position:absolute;right:15px;top:15px;z-index:2;
-  padding:8px 11px;border:1px solid #3b404c;border-radius:999px;
-  background:rgba(0,0,0,.5);font-weight:900;font-size:12px
+.car-fallback span{display:block;color:#a2a9b5;font-size:12px;margin-top:8px}
+.car-model{
+  position:absolute;z-index:3;right:25px;top:25px;
+  border:1px solid #ffffff2a;border-radius:8px;
+  background:#05070bbd;padding:10px 15px;
+  font-size:12px;font-weight:1000;letter-spacing:1px
 }
+.car-caption{
+  position:absolute;z-index:3;right:25px;bottom:27px;
+  text-align:right;color:#9da5b3;font-size:10px;
+  font-weight:900;letter-spacing:2px
+}
+.garage-bottom{
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  background:#0b0e15;border-top:1px solid #ffffff17
+}
+.garage-stat{padding:17px 20px;border-right:1px solid #ffffff12}
+.garage-stat:last-child{border:0}
+.garage-stat span{
+  display:block;color:#7e8797;font-size:10px;
+  font-weight:900;letter-spacing:1.5px;margin-bottom:7px
+}
+.garage-stat b{font-size:14px}
+.garage-actions{padding:0 20px 20px;background:#0b0e15}
+.garage-actions .btn{margin-top:0}
+.garage-actions .back{margin-top:10px}
 
-/* Tracks */
+/* TRACKS */
 .track{
-  position:relative;overflow:hidden;min-height:175px;border:1px solid #30333b;
-  border-radius:16px;background:#11141b;cursor:pointer;padding:0;text-align:left;color:#fff
+  position:relative;overflow:hidden;min-height:175px;
+  border:1px solid #30333b;border-radius:16px;
+  background:#11141b;cursor:pointer;padding:0;
+  text-align:left;color:#fff;transition:.18s
 }
+.track:hover{transform:translateY(-3px);border-color:#747b88}
 .track img{
   width:100%;height:130px;object-fit:contain;display:block;background:#f5f5f5
 }
@@ -120,32 +201,50 @@ h1{font-size:30px;margin:0 0 8px}
   background:linear-gradient(transparent,#090a0dcc)
 }
 .track .name{
-  position:absolute;left:12px;bottom:11px;font-weight:900;font-size:14px;
-  text-shadow:0 2px 6px #000
+  position:absolute;left:12px;bottom:11px;
+  font-weight:900;font-size:14px;text-shadow:0 2px 6px #000
 }
 .track .check{
-  position:absolute;right:10px;top:10px;width:28px;height:28px;border-radius:50%;
-  background:#e10600;display:none;align-items:center;justify-content:center;font-weight:900
+  position:absolute;right:10px;top:10px;width:28px;height:28px;
+  border-radius:50%;background:#e10600;display:none;
+  align-items:center;justify-content:center;font-weight:900
 }
-.track.selected{border:2px solid #e10600;box-shadow:0 0 0 2px rgba(225,6,0,.12)}
+.track.selected{border:2px solid #e10600;box-shadow:0 0 20px #e1060033}
 .track.selected .check{display:flex}
-.count{margin-top:12px;color:#aaa;font-size:14px}
+.count{margin-top:14px;color:#aaa;font-size:14px}
 .count b{color:#fff}
 .note{font-size:12px;color:#777;margin-top:12px;text-align:center}
 
-/* Final */
-.final{text-align:center;padding:45px 20px}
-.final .big{font-size:58px}
+/* FINAL */
+.final{text-align:center;padding:50px 20px}
+.final .big{font-size:65px}
 .final h2{font-size:29px;margin:10px 0}
 .final p{color:#aeb1b9;line-height:1.8}
 
-@media (min-width:650px){
+@media(min-width:650px){
   .grid,.drivergrid{grid-template-columns:repeat(3,1fr)}
 }
-@media (max-width:649px){
-  .car-box{min-height:300px}
-  .car-box img{max-height:270px}
-  .team-name{font-size:29px}
+@media(max-width:649px){
+  .wrap{padding:12px 10px 35px}
+  .logo{font-size:40px;margin-bottom:17px}
+  .panel{padding:17px}
+  .garage-panel{padding:0}
+  .garage-stage{min-height:440px}
+  .garage-info{top:22px;left:18px;max-width:220px}
+  .garage-team{font-size:35px}
+  .garage-driver{font-size:15px}
+  .car-area{padding:135px 5px 55px}
+  .car-image{max-height:250px;width:100%}
+  .car-fallback .emoji{font-size:75px}
+  .car-model{top:18px;right:14px;padding:8px;font-size:10px}
+  .car-caption{right:13px;bottom:17px;font-size:8px}
+  .garage-bottom{grid-template-columns:1fr 1fr}
+  .garage-stat{padding:13px}
+  .garage-stat:nth-child(2){border-right:0}
+  .garage-stat:nth-child(3){grid-column:1/-1;border-top:1px solid #ffffff12}
+  .garage-actions{padding:0 13px 15px}
+  .driver img{height:135px}
+  .track img{height:110px}
 }
 </style>
 </head>
@@ -155,98 +254,118 @@ h1{font-size:30px;margin:0 0 8px}
 
 <div class="logo">F<span>1</span></div>
 
-<!-- ЭКРАН 1 -->
+<!-- SCREEN 1 -->
 <section id="s1" class="screen active">
   <div class="panel">
-    <h1>Добро пожаловать</h1>
-    <p class="sub">Заполни данные для начала</p>
+    <div class="section-label">F1 Racing Selector / 2026</div>
+    <h1 style="margin-top:12px">Добро пожаловать</h1>
+    <p class="sub">Создай свою гоночную конфигурацию</p>
 
     <div class="field">
       <label>ИМЯ</label>
       <input id="name" placeholder="Введите имя">
     </div>
-
     <div class="field">
       <label>НИКНЕЙМ</label>
       <input id="nick" placeholder="Введите никнейм">
     </div>
-
-    <button class="btn" type="button" onclick="go(2)">F1 →</button>
+    <button class="btn" type="button" onclick="go(2)">НАЧАТЬ →</button>
   </div>
 </section>
 
-<!-- ЭКРАН 2 -->
+<!-- SCREEN 2 -->
 <section id="s2" class="screen">
   <div class="panel">
-    <h1>ВЫБЕРИ ПИЛОТА</h1>
-    <p class="sub">Выбери одного настоящего пилота F1</p>
-
+    <div class="section-label">Driver selection / 01</div>
+    <h1 style="margin-top:12px">ВЫБЕРИ ПИЛОТА</h1>
+    <p class="sub">Выбери одного настоящего пилота Формулы-1</p>
     <div class="drivergrid" id="drivers"></div>
-
     <button class="btn" id="driverBtn" type="button" disabled onclick="showGarage()">
-      К гаражу →
+      ОТКРЫТЬ ГАРАЖ →
     </button>
+    <button class="btn back" type="button" onclick="go(1)">← НАЗАД</button>
   </div>
 </section>
 
-<!-- ЭКРАН 3 — ГАРАЖ -->
-<section id="s3" class="screen">
-  <div class="panel garage">
-    <div class="garage-head">
-      <div>
-        <div class="team-name" id="garageTeam">КОМАНДА</div>
-        <div class="pilot-name" id="garagePilot">Пилот</div>
+<!-- SCREEN 3: GAME GARAGE -->
+<section id="s3" class="screen garage-screen">
+  <div class="garage-panel">
+    <div class="garage-top">
+      <div class="garage-brand">F<span>1</span> RACING / GARAGE</div>
+      <div class="online">TEAM GARAGE</div>
+    </div>
+
+    <div class="garage-stage" id="garageStage">
+      <div class="garage-info">
+        <div class="garage-eyebrow">OFFICIAL TEAM</div>
+        <div class="garage-team" id="garageTeam">TEAM</div>
+        <div class="garage-driver" id="garagePilot">PILOT NAME</div>
+        <div class="garage-number" id="garageNumber">DRIVER / 00</div>
+      </div>
+
+      <div class="car-model" id="garageModel">F1 CAR</div>
+
+      <div class="car-area">
+        <img class="car-image" id="garageCar" src="" alt="Болид команды">
+        <div class="car-fallback" id="garageFallback" style="display:none">
+          <div class="emoji">🏎️</div>
+          <b id="fallbackTeam">F1 Team</b>
+          <span>Добавь изображение машины в images/cars/</span>
+        </div>
+      </div>
+
+      <div class="car-caption">FORMULA 1 / 2026</div>
+    </div>
+
+    <div class="garage-bottom">
+      <div class="garage-stat">
+        <span>TEAM</span>
+        <b id="statTeam">—</b>
+      </div>
+      <div class="garage-stat">
+        <span>DRIVER</span>
+        <b id="statDriver">—</b>
+      </div>
+      <div class="garage-stat">
+        <span>CAR MODEL</span>
+        <b id="statModel">—</b>
       </div>
     </div>
 
-    <div class="car-box">
-      <div class="model" id="garageModel">F1</div>
-      <img id="garageCar" src="" alt="F1 car">
-      <div class="car-fallback" id="garageFallback" style="display:none">
-        <div class="emoji">🏎️</div>
-        <b id="fallbackTeam">F1 Team</b>
-        <span>Положи фото машины в frontend/images/cars/</span>
-      </div>
+    <div class="garage-actions">
+      <button class="btn" type="button" onclick="go(4)">
+        ВЫБРАТЬ ТРАССЫ →
+      </button>
+      <button class="btn back" type="button" onclick="go(2)">
+        ← ВЕРНУТЬСЯ К ПИЛОТАМ
+      </button>
     </div>
-
-    <button class="btn" type="button" onclick="go(4)">
-      К трассам →
-    </button>
-    <button class="btn back" type="button" onclick="go(2)">
-      ← Назад к пилотам
-    </button>
   </div>
 </section>
 
-<!-- ЭКРАН 4 — ТРАССЫ -->
+<!-- SCREEN 4 -->
 <section id="s4" class="screen">
   <div class="panel">
-    <h1>ВЫБЕРИ 3 ТРАССЫ</h1>
-    <p class="sub">Выбери три любимые трассы</p>
-
+    <div class="section-label">Track selection / 02</div>
+    <h1 style="margin-top:12px">ВЫБЕРИ 3 ТРАССЫ</h1>
+    <p class="sub">Собери свой идеальный гоночный календарь</p>
     <div class="grid" id="tracks"></div>
-
-    <div class="count">
-      Выбрано: <b id="count">0</b> / 3
-    </div>
-
+    <div class="count">Выбрано: <b id="count">0</b> / 3</div>
     <button class="btn" id="finishBtn" type="button" disabled onclick="finishSelection()">
-      Завершить
+      ЗАВЕРШИТЬ
     </button>
-
-    <div class="note">Изображения трасс загружаются из интернета.</div>
+    <button class="btn back" type="button" onclick="go(3)">← НАЗАД В ГАРАЖ</button>
+    <div class="note">F1 Racing Selector</div>
   </div>
 </section>
 
-<!-- ЭКРАН 5 — ФИНАЛ -->
+<!-- SCREEN 5 -->
 <section id="s5" class="screen">
   <div class="panel final">
     <div class="big">🏁</div>
-    <h2>Спасибо за выбор!</h2>
+    <h2>ЗАЯВКА ПРИНЯТА!</h2>
     <p id="result"></p>
-    <button class="btn" type="button" onclick="location.reload()">
-      Новый выбор
-    </button>
+    <button class="btn" type="button" onclick="location.reload()">НОВЫЙ ВЫБОР</button>
   </div>
 </section>
 
@@ -255,7 +374,7 @@ h1{font-size:30px;margin:0 0 8px}
 <script>
 "use strict";
 
-/* ПИЛОТЫ */
+/* PILOTS */
 const drivers = [
   ["George Russell","Mercedes"],
   ["Kimi Antonelli","Mercedes"],
@@ -281,22 +400,36 @@ const drivers = [
   ["Valtteri Bottas","Cadillac"]
 ];
 
-/* МАШИНЫ КОМАНД */
+/* TEAM CARS */
 const teamCars = {
-  "Mercedes":      {file:"mercedes.png", model:"W17"},
-  "Ferrari":       {file:"ferrari.png", model:"SF-26"},
-  "Red Bull Racing":{file:"redbull.png", model:"RB22"},
-  "McLaren":       {file:"mclaren.png", model:"MCL40"},
-  "Racing Bulls":  {file:"racing-bulls.png", model:"VCARB 03"},
-  "Alpine":        {file:"alpine.png", model:"A526"},
-  "Haas":          {file:"haas.png", model:"VF-26"},
-  "Audi":          {file:"audi.png", model:"R26"},
-  "Williams":      {file:"williams.png", model:"FW48"},
-  "Aston Martin":  {file:"aston-martin.png", model:"AMR26"},
-  "Cadillac":      {file:"cadillac.png", model:"MAC-26"}
+  "Mercedes":{file:"mercedes.png",model:"W17",color:"#00D2BE",second:"#00665e"},
+  "Ferrari":{file:"ferrari.png",model:"SF-26",color:"#e10600",second:"#790000"},
+  "Red Bull Racing":{file:"redbull.png",model:"RB22",color:"#3671C6",second:"#111b49"},
+  "McLaren":{file:"mclaren.png",model:"MCL40",color:"#ff8000",second:"#743900"},
+  "Racing Bulls":{file:"racing-bulls.png",model:"VCARB 03",color:"#6692ff",second:"#1d3268"},
+  "Alpine":{file:"alpine.png",model:"A526",color:"#ff87bc",second:"#7b315c"},
+  "Haas":{file:"haas.png",model:"VF-26",color:"#e4e4e4",second:"#575757"},
+  "Audi":{file:"audi.png",model:"R26",color:"#e00024",second:"#690014"},
+  "Williams":{file:"williams.png",model:"FW48",color:"#1868db",second:"#092d67"},
+  "Aston Martin":{file:"aston-martin.png",model:"AMR26",color:"#00665e",second:"#00352f"},
+  "Cadillac":{file:"cadillac.png",model:"MAC-26",color:"#d5b875",second:"#63532f"}
 };
 
-/* ТРАССЫ */
+const driverNumbers = {
+  "George Russell":"63","Kimi Antonelli":"12",
+  "Charles Leclerc":"16","Lewis Hamilton":"44",
+  "Max Verstappen":"3","Isack Hadjar":"6",
+  "Lando Norris":"1","Oscar Piastri":"81",
+  "Liam Lawson":"30","Arvid Lindblad":"41",
+  "Pierre Gasly":"10","Franco Colapinto":"43",
+  "Oliver Bearman":"87","Esteban Ocon":"31",
+  "Nico Hulkenberg":"27","Gabriel Bortoleto":"5",
+  "Carlos Sainz":"55","Alexander Albon":"23",
+  "Fernando Alonso":"14","Lance Stroll":"18",
+  "Sergio Perez":"11","Valtteri Bottas":"77"
+};
+
+/* TRACK IMAGES */
 const imgs = {
   Australia:'https://media.formula1.com/image/upload/t_16by9Centre/c_lfill%2Cw_3392/q_auto/v1740000000/fom-website/2026/Circuit%20maps/2026trackmelbournedetailed.webp',
   China:'https://cloudfront-us-east-1.images.arcpublishing.com/infobae/QSKIXSOKJBH7TOJQBOV26B6MTU.jpg',
@@ -357,65 +490,81 @@ let pilot = null;
 let selected = [];
 
 function go(number){
-  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-  const target = document.getElementById("s" + number);
-  if(!target) return;
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  const target=document.getElementById("s"+number);
+  if(!target)return;
   target.classList.add("active");
   window.scrollTo(0,0);
 }
 
 function showGarage(){
-  if(!pilot) return;
+  if(!pilot)return;
+  const driver=drivers.find(d=>d[0]===pilot);
+  if(!driver)return;
 
-  const driver = drivers.find(d => d[0] === pilot);
-  if(!driver) return;
+  const team=driver[1];
+  const car=teamCars[team];
+  if(!car)return;
 
-  const team = driver[1];
-  const car = teamCars[team];
+  const screen=document.getElementById("s3");
+  screen.style.setProperty("--team",car.color);
+  screen.style.setProperty("--team2",car.second);
 
-  document.getElementById("garageTeam").textContent = team;
-  document.getElementById("garagePilot").textContent = pilot;
-  document.getElementById("garageModel").textContent = car ? car.model : "F1";
+  document.getElementById("garageTeam").textContent=team;
+  document.getElementById("garagePilot").textContent=pilot;
+  document.getElementById("garageNumber").textContent=
+    "DRIVER / #"+(driverNumbers[pilot]||"00");
+  document.getElementById("garageModel").textContent=car.model;
 
-  const img = document.getElementById("garageCar");
-  const fallback = document.getElementById("garageFallback");
+  document.getElementById("statTeam").textContent=team;
+  document.getElementById("statDriver").textContent=pilot;
+  document.getElementById("statModel").textContent=car.model;
 
-  fallback.style.display = "none";
-  img.style.display = "block";
+  const img=document.getElementById("garageCar");
+  const fallback=document.getElementById("garageFallback");
 
-  img.src = car ? "images/cars/" + car.file : "";
-  img.onerror = function(){
-    img.style.display = "none";
-    document.getElementById("fallbackTeam").textContent = team;
-    fallback.style.display = "block";
+  fallback.style.display="none";
+  img.style.display="block";
+  img.src="images/cars/"+car.file;
+
+  img.onerror=function(){
+    img.style.display="none";
+    document.getElementById("fallbackTeam").textContent=team;
+    fallback.style.display="block";
+  };
+
+  img.onload=function(){
+    img.style.animation="none";
+    void img.offsetWidth;
+    img.style.animation="";
   };
 
   go(3);
 }
 
 function initDrivers(){
-  const container = document.getElementById("drivers");
+  const container=document.getElementById("drivers");
 
-  drivers.forEach(driver => {
-    const card = document.createElement("div");
-    card.className = "driver";
+  drivers.forEach(driver=>{
+    const card=document.createElement("div");
+    card.className="driver";
 
-    const slug = driver[0].toLowerCase().replace(/ /g,"-") + ".png";
+    const slug=driver[0].toLowerCase().replace(/ /g,"-")+".png";
 
-    card.innerHTML = `
-      <img src="images/drivers/${slug}" alt="${driver[0]}"
+    card.innerHTML=`
+      <img src="images/drivers/${slug}" alt="${escapeHtml(driver[0])}"
            onerror="this.style.display='none'">
       <div class="dinfo">
-        <b>${driver[0]}</b>
-        <small>${driver[1]}</small>
+        <b>${escapeHtml(driver[0])}</b>
+        <small>${escapeHtml(driver[1])}</small>
       </div>
     `;
 
-    card.addEventListener("click", () => {
-      document.querySelectorAll(".driver").forEach(item => item.classList.remove("selected"));
+    card.addEventListener("click",()=>{
+      document.querySelectorAll(".driver").forEach(item=>item.classList.remove("selected"));
       card.classList.add("selected");
-      pilot = driver[0];
-      document.getElementById("driverBtn").disabled = false;
+      pilot=driver[0];
+      document.getElementById("driverBtn").disabled=false;
     });
 
     container.appendChild(card);
@@ -423,90 +572,85 @@ function initDrivers(){
 }
 
 function initTracks(){
-  const container = document.getElementById("tracks");
+  const container=document.getElementById("tracks");
 
-  tracks.forEach((track,index) => {
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = "track";
+  tracks.forEach((track,index)=>{
+    const card=document.createElement("button");
+    card.type="button";
+    card.className="track";
 
-    card.innerHTML = `
-      <img src="${imgs[track[0]]}" alt="${track[1]}" loading="lazy">
+    card.innerHTML=`
+      <img src="${imgs[track[0]]}" alt="${escapeHtml(track[1])}" loading="lazy">
       <div class="shade"></div>
-      <div class="name">${track[1]}</div>
+      <div class="name">${escapeHtml(track[1])}</div>
       <div class="check">✓</div>
     `;
 
-    card.addEventListener("click", () => {
-      const position = selected.indexOf(index);
+    card.addEventListener("click",()=>{
+      const position=selected.indexOf(index);
 
-      if(position !== -1){
+      if(position!==-1){
         selected.splice(position,1);
         card.classList.remove("selected");
-      }else if(selected.length < 3){
+      }else if(selected.length<3){
         selected.push(index);
         card.classList.add("selected");
       }
 
-      document.getElementById("count").textContent = selected.length;
-      document.getElementById("finishBtn").disabled = selected.length !== 3;
+      document.getElementById("count").textContent=selected.length;
+      document.getElementById("finishBtn").disabled=selected.length!==3;
     });
 
     container.appendChild(card);
   });
 }
 
-
 async function finishSelection(){
-  const name = document.getElementById("name").value.trim() || "Без имени";
-  const nick = document.getElementById("nick").value.trim() || "Без ника";
-  const chosenTracks = selected.map(index => tracks[index][1]);
+  const name=document.getElementById("name").value.trim()||"Без имени";
+  const nick=document.getElementById("nick").value.trim()||"Без ника";
+  const chosenTracks=selected.map(index=>tracks[index][1]);
 
-  const finishBtn = document.getElementById("finishBtn");
-  finishBtn.disabled = true;
-  finishBtn.textContent = "Отправляем заявку...";
+  const finishBtn=document.getElementById("finishBtn");
+  finishBtn.disabled=true;
+  finishBtn.textContent="ОТПРАВЛЯЕМ ЗАЯВКУ...";
 
-  try {
-    const response = await fetch("/api/submit", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        name: name,
-        nickname: nick,
-        pilot: pilot,
-        tracks: chosenTracks
+  try{
+    const response=await fetch("/api/submit",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        name:name,
+        nickname:nick,
+        pilot:pilot,
+        tracks:chosenTracks
       })
     });
 
-    const data = await response.json();
+    const data=await response.json();
 
-    if (!response.ok) {
-      throw new Error(data.detail || "Ошибка отправки");
+    if(!response.ok){
+      throw new Error(data.detail||"Ошибка отправки");
     }
 
-    document.getElementById("result").innerHTML = `
+    document.getElementById("result").innerHTML=`
       Имя: <b>${escapeHtml(name)}</b><br>
       Никнейм: <b>${escapeHtml(nick)}</b><br>
       Пилот: <b>${escapeHtml(pilot)}</b><br>
-      Трассы: <b>${chosenTracks.map(escapeHtml).join(", ")} </b><br><br>
+      Трассы: <b>${chosenTracks.map(escapeHtml).join(", ")}</b><br><br>
       <span style="color:#35d07f">✓ Заявка отправлена в Telegram!</span>
     `;
 
     go(5);
-
-  } catch (error) {
-    alert("Не удалось отправить заявку: " + error.message);
-  } finally {
-    finishBtn.disabled = false;
-    finishBtn.textContent = "Завершить";
+  }catch(error){
+    alert("Не удалось отправить заявку: "+error.message);
+  }finally{
+    finishBtn.disabled=false;
+    finishBtn.textContent="ЗАВЕРШИТЬ";
   }
 }
 
-
 function escapeHtml(value){
-  return String(value).replace(/[&<>"']/g, ch => ({
+  return String(value).replace(/[&<>"']/g,ch=>({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
   }[ch]));
 }
@@ -514,6 +658,5 @@ function escapeHtml(value){
 initDrivers();
 initTracks();
 </script>
-
 </body>
 </html>
